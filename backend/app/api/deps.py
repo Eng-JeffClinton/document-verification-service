@@ -50,6 +50,7 @@ def require_roles(*allowed_roles: StaffRole):
 
 require_platform_admin = require_roles(StaffRole.PLATFORM_ADMIN)
 require_institution_admin = require_roles(StaffRole.ADMINISTRATOR, StaffRole.PLATFORM_ADMIN)
+require_institution_administrator_only = require_roles(StaffRole.ADMINISTRATOR)
 require_approver = require_roles(StaffRole.APPROVER, StaffRole.ADMINISTRATOR, StaffRole.PLATFORM_ADMIN)
 require_preparer = require_roles(
     StaffRole.PREPARER, StaffRole.APPROVER, StaffRole.ADMINISTRATOR, StaffRole.PLATFORM_ADMIN
