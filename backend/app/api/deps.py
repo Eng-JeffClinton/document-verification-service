@@ -1,11 +1,16 @@
-from fastapi import Depends, HTTPException, status
+from datetime import datetime, timezone
+
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWTError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.security import decode_access_token
+from app.core.security import decode_access_token, verify_password
 from app.db.session import get_db
+from app.models.api_key import ApiKey
 from app.models.enums import StaffRole
+from app.models.institution import Institution
 from app.models.user import StaffUser
 
 bearer_scheme = HTTPBearer()
@@ -55,3 +60,29 @@ require_approver = require_roles(StaffRole.APPROVER, StaffRole.ADMINISTRATOR, St
 require_preparer = require_roles(
     StaffRole.PREPARER, StaffRole.APPROVER, StaffRole.ADMINISTRATOR, StaffRole.PLATFORM_ADMIN
 )
+
+
+def get_api_key_context(
+    x_api_key: str = Header(..., alias="X-API-Key"),
+    db: Session = Depends(get_db),
+) -> tuple[Institution, ApiKey]:
+    invalid = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or revoked API key")
+
+    if not x_api_key.startswith("dvs_") or len(x_api_key) < 12:
+        raise invalid
+
+    prefix = x_api_key[:12]
+    candidates = db.scalars(
+        select(ApiKey).where(ApiKey.key_prefix == prefix, ApiKey.revoked_at.is_(None))
+    )
+    for candidate in candidates:
+        if verify_password(x_api_key, candidate.hashed_key):
+            institution = db.get(Institution, candidate.institution_id)
+            if institution is None:
+                raise invalid
+            candidate.last_used_at = datetime.now(timezone.utc)
+            db.add(candidate)
+            db.commit()
+            return institution, candidate
+
+    raise invalid

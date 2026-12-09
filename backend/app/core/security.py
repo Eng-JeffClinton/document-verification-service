@@ -1,3 +1,4 @@
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -29,3 +30,13 @@ def create_access_token(subject: str, extra_claims: dict | None = None) -> str:
 
 def decode_access_token(token: str) -> dict:
     return jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
+
+
+API_KEY_PREFIX = "dvs_"
+
+
+def generate_api_key() -> tuple[str, str]:
+    """Returns (raw_key, display_prefix). The raw key is shown to the caller exactly once."""
+    raw_key = f"{API_KEY_PREFIX}{secrets.token_urlsafe(32)}"
+    display_prefix = raw_key[: len(API_KEY_PREFIX) + 8]
+    return raw_key, display_prefix

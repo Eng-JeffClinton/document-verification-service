@@ -26,19 +26,20 @@ from app.services.audit import record_event
 from app.services.blockchain import anchor_document_hash, revoke_document_hash
 from app.services.issuance import issue_document
 from app.services.storage import get_document_storage
+from app.services.webhooks import deliver_event
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
 
-def _get_owned_document(document_id: str, current_staff: StaffUser, db: Session) -> Document:
+def _get_owned_document(document_id: str, institution_id: str, db: Session) -> Document:
     document = db.get(Document, document_id)
-    if document is None or document.institution_id != current_staff.institution_id:
+    if document is None or document.institution_id != institution_id:
         raise HTTPException(status_code=404, detail="Document not found")
     return document
 
 
-def _require_approved_institution(current_staff: StaffUser, db: Session) -> None:
-    institution = db.get(Institution, current_staff.institution_id)
+def _require_approved_institution(institution_id: str, db: Session) -> None:
+    institution = db.get(Institution, institution_id)
     if institution is None or institution.status != InstitutionStatus.APPROVED:
         raise HTTPException(
             status_code=403,
@@ -46,9 +47,9 @@ def _require_approved_institution(current_staff: StaffUser, db: Session) -> None
         )
 
 
-def _get_owned_template(template_id: str, current_staff: StaffUser, db: Session) -> DocumentTemplate:
+def _get_owned_template(template_id: str, institution_id: str, db: Session) -> DocumentTemplate:
     template = db.get(DocumentTemplate, template_id)
-    if template is None or template.institution_id != current_staff.institution_id:
+    if template is None or template.institution_id != institution_id:
         raise HTTPException(status_code=404, detail="Template not found")
     return template
 
@@ -71,8 +72,8 @@ def create_document(
     current_staff: StaffUser = Depends(require_preparer),
     db: Session = Depends(get_db),
 ):
-    _require_approved_institution(current_staff, db)
-    _get_owned_template(payload.template_id, current_staff, db)
+    _require_approved_institution(current_staff.institution_id, db)
+    _get_owned_template(payload.template_id, current_staff.institution_id, db)
 
     document = Document(
         institution_id=current_staff.institution_id,
@@ -101,7 +102,7 @@ def get_document(
     current_staff: StaffUser = Depends(require_preparer),
     db: Session = Depends(get_db),
 ):
-    return _get_owned_document(document_id, current_staff, db)
+    return _get_owned_document(document_id, current_staff.institution_id, db)
 
 
 @router.post("/{document_id}/submit", response_model=DocumentOut)
@@ -110,7 +111,7 @@ def submit_document(
     current_staff: StaffUser = Depends(require_preparer),
     db: Session = Depends(get_db),
 ):
-    document = _get_owned_document(document_id, current_staff, db)
+    document = _get_owned_document(document_id, current_staff.institution_id, db)
     if document.status != DocumentStatus.DRAFT:
         raise HTTPException(status_code=400, detail="Only draft documents can be submitted for approval")
 
@@ -134,7 +135,7 @@ def approve_document(
     current_staff: StaffUser = Depends(require_approver),
     db: Session = Depends(get_db),
 ):
-    document = _get_owned_document(document_id, current_staff, db)
+    document = _get_owned_document(document_id, current_staff.institution_id, db)
     if document.status != DocumentStatus.PENDING_APPROVAL:
         raise HTTPException(status_code=400, detail="Only documents pending approval can be approved")
     if document.prepared_by == current_staff.id:
@@ -166,7 +167,7 @@ def reject_document(
     current_staff: StaffUser = Depends(require_approver),
     db: Session = Depends(get_db),
 ):
-    document = _get_owned_document(document_id, current_staff, db)
+    document = _get_owned_document(document_id, current_staff.institution_id, db)
     if document.status != DocumentStatus.PENDING_APPROVAL:
         raise HTTPException(status_code=400, detail="Only documents pending approval can be rejected")
 
@@ -193,8 +194,8 @@ def bulk_import_documents(
     current_staff: StaffUser = Depends(require_preparer),
     db: Session = Depends(get_db),
 ):
-    _require_approved_institution(current_staff, db)
-    _get_owned_template(template_id, current_staff, db)
+    _require_approved_institution(current_staff.institution_id, db)
+    _get_owned_template(template_id, current_staff.institution_id, db)
 
     raw = file.file.read().decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(raw))
@@ -226,7 +227,7 @@ def issue_document_endpoint(
     current_staff: StaffUser = Depends(require_preparer),
     db: Session = Depends(get_db),
 ):
-    document = _get_owned_document(document_id, current_staff, db)
+    document = _get_owned_document(document_id, current_staff.institution_id, db)
     if document.status != DocumentStatus.APPROVED:
         raise HTTPException(
             status_code=400, detail="Only second-person-approved documents can be issued"
@@ -296,6 +297,19 @@ def issue_document_endpoint(
 
     db.commit()
     db.refresh(document)
+
+    deliver_event(
+        db,
+        institution_id=document.institution_id,
+        event_type="document.issued",
+        data={
+            "document_id": document.id,
+            "short_code": document.short_code,
+            "sha256_hash": document.sha256_hash,
+            "status": document.status.value,
+            "issued_at": document.issued_at,
+        },
+    )
     return document
 
 
@@ -305,7 +319,7 @@ def download_document(
     current_staff: StaffUser = Depends(require_preparer),
     db: Session = Depends(get_db),
 ):
-    document = _get_owned_document(document_id, current_staff, db)
+    document = _get_owned_document(document_id, current_staff.institution_id, db)
     if document.status != DocumentStatus.ISSUED or not document.pdf_path:
         raise HTTPException(status_code=400, detail="This document has not been issued yet")
 
@@ -324,7 +338,7 @@ def revoke_document(
     current_staff: StaffUser = Depends(require_approver),
     db: Session = Depends(get_db),
 ):
-    document = _get_owned_document(document_id, current_staff, db)
+    document = _get_owned_document(document_id, current_staff.institution_id, db)
     if document.status != DocumentStatus.ISSUED:
         raise HTTPException(status_code=400, detail="Only issued documents can be revoked")
 
@@ -351,6 +365,13 @@ def revoke_document(
     )
     db.commit()
     db.refresh(document)
+
+    deliver_event(
+        db,
+        institution_id=document.institution_id,
+        event_type="document.revoked",
+        data={"document_id": document.id, "reason": document.revoke_reason, "revoked_at": document.revoked_at},
+    )
     return document
 
 
@@ -367,7 +388,7 @@ def replace_document(
     issued (see the issue endpoint above) — never leaving a window where the
     old document is superseded but no valid replacement exists yet.
     """
-    original = _get_owned_document(document_id, current_staff, db)
+    original = _get_owned_document(document_id, current_staff.institution_id, db)
     if original.status not in (DocumentStatus.ISSUED, DocumentStatus.REVOKED):
         raise HTTPException(
             status_code=400, detail="Only issued or revoked documents can be replaced"

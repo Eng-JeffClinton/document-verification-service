@@ -135,7 +135,35 @@ permanently fix the recurring `replaces_document_id` foreign-key gap from Phases
 idempotent check-before-create, so it's a no-op on databases that already have it).
 
 ## Phase 9 — Integration surface
-- [ ] API keys, signed webhooks, OpenAPI docs
+- [x] API keys (`POST/GET /institutions/api-keys`, `POST /{id}/revoke`) — raw key (`dvs_...`)
+      shown exactly once, stored as a bcrypt hash + short prefix for lookup
+- [x] `POST /api/v1/documents` + `GET /api/v1/documents/{id}` (API-key auth, `X-API-Key`
+      header) for school-system integration — deliberately narrow: external systems can
+      only create drafts, never sign/issue; every document (API-sourced or not) still goes
+      through the normal staff submit → second-person-approve → issue workflow
+- [x] Signed webhooks (`POST/GET /institutions/webhooks`, `POST /{id}/deactivate`) —
+      HMAC-SHA256 over the raw JSON body (GitHub/Stripe convention), delivered on
+      `document.issued` and `document.revoked`; best-effort, synchronous, never blocks
+      the triggering request
+- [x] OpenAPI docs are free via FastAPI (`/docs`, `/openapi.json`) — nothing to build
+- [x] CSV bulk import already covered in Phase 4
+
+Verified by hand with a throwaway local HTTP receiver: created an API key, created a
+document through it with no staff JWT at all, confirmed a wrong/revoked key gets 401,
+pushed the document through staff submit/approve/issue, and recomputed the webhook's HMAC
+signature independently to confirm it cryptographically matches (not just "a signature
+arrived").
+
+Bug caught and fixed: `Document.prepared_by` became nullable (API-sourced drafts have no
+staff preparer) but `DocumentOut`'s Pydantic schema still required it as a non-optional
+string, which crashed every document response with a 500 — including existing
+staff-created documents, not just API ones. Fixed by widening the schema field to
+`str | None` and adding the new `created_via_api_key_id` field alongside it.
+
+Also refactored `_get_owned_document` / `_require_approved_institution` / `_get_owned_template`
+in `app/api/routes/documents.py` to take a plain `institution_id: str` instead of a full
+`StaffUser`, so the new API-key-authenticated integration routes could reuse them directly
+instead of duck-typing a fake staff object.
 
 ## Phase 10 — Frontend
 - [ ] Public verification page

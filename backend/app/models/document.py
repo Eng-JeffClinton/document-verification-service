@@ -37,7 +37,11 @@ class Document(Base):
     blockchain_block_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
     blockchain_revoke_tx_hash: Mapped[str | None] = mapped_column(String(80), nullable=True)
 
-    prepared_by: Mapped[str] = mapped_column(String(36), ForeignKey("staff_users.id"), nullable=False)
+    # Null when the draft originated from the integration API rather than a
+    # staff member (see app/api/routes/integration.py) — it must still go
+    # through the normal submit/approve/issue flow by staff either way.
+    prepared_by: Mapped[str | None] = mapped_column(String(36), ForeignKey("staff_users.id"), nullable=True)
+    created_via_api_key_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("api_keys.id"), nullable=True)
     approved_by: Mapped[str | None] = mapped_column(String(36), ForeignKey("staff_users.id"), nullable=True)
     review_note: Mapped[str | None] = mapped_column(String(1000), nullable=True)
 

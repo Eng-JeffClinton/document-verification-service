@@ -34,7 +34,8 @@ class DocumentOut(BaseModel):
     blockchain_tx_hash: str | None
     blockchain_block_number: int | None
     blockchain_revoke_tx_hash: str | None
-    prepared_by: str
+    prepared_by: str | None
+    created_via_api_key_id: str | None
     approved_by: str | None
     review_note: str | None
     issued_at: datetime | None
