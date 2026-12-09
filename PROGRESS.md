@@ -24,9 +24,16 @@ Key endpoints: `POST /auth/register-institution`, `POST /auth/login`, `GET /auth
 `GET /institutions` (platform admin), `POST /institutions/{id}/approve|reject|suspend`.
 
 ## Phase 4 — Templates & issuance data model
-- [ ] Template model (field layout)
-- [ ] Document draft → approve → issue workflow
-- [ ] CSV/Excel bulk import
+- [x] Template model (free-form JSON layout, designed by the frontend in Phase 10)
+- [x] Document draft → submit → second-person approve/reject workflow
+- [x] CSV bulk import (`POST /documents/bulk-import`)
+- [x] Institution must be platform-approved before any document can be prepared
+
+Key endpoints: `POST/GET /templates`, `GET/PATCH /templates/{id}`,
+`POST/GET /documents`, `GET /documents/{id}`, `POST /documents/{id}/submit`,
+`POST /documents/{id}/approve`, `POST /documents/{id}/reject`, `POST /documents/bulk-import`.
+Note: `status=approved` means second-person-approved and ready to sign — the actual
+PDF/hash/QR/signature generation that flips it to `issued` is Phase 5.
 
 ## Phase 5 — Crypto core
 - [ ] SHA-256 hashing, QR + short-code generation
