@@ -6,17 +6,22 @@ Tracks where we are against the full proposal. Updated as we go.
 - [x] Homebrew, Git, Python 3.11 (via Homebrew), Node confirmed/installed
 - [x] GitHub repo created and cloned
 - [x] Base folder structure (`backend/`, `frontend/`, `contracts/`, `infra/`, `docs/`)
-- [ ] First commit pushed
+- [x] First commit pushed
 
 ## Phase 2 — Backend skeleton
-- [ ] Python venv + FastAPI app skeleton
-- [ ] SQLite + SQLAlchemy + Alembic
-- [ ] Health endpoint running locally
+- [x] Python venv + FastAPI app skeleton
+- [x] SQLite + SQLAlchemy + Alembic
+- [x] Health endpoint running locally
 
 ## Phase 3 — Auth & institutions
-- [ ] Staff/user model, JWT + bcrypt login, TOTP 2FA
-- [ ] Institution registration + admin approval
-- [ ] Role checks (preparer/approver/administrator/platform admin)
+- [x] Staff/user model, JWT + bcrypt login, TOTP 2FA
+- [x] Institution registration + admin approval
+- [x] Role checks (preparer/approver/administrator/platform admin)
+- [x] `scripts/create_platform_admin.py` bootstraps the first platform admin
+
+Key endpoints: `POST /auth/register-institution`, `POST /auth/login`, `GET /auth/me`,
+`POST /auth/2fa/setup`, `POST /auth/2fa/confirm`, `GET /institutions/me`,
+`GET /institutions` (platform admin), `POST /institutions/{id}/approve|reject|suspend`.
 
 ## Phase 4 — Templates & issuance data model
 - [ ] Template model (field layout)

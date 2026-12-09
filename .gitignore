@@ -29,3 +29,6 @@ contracts/node_modules/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# Claude Code local tooling config (machine-specific, not project source)
+.claude/
