@@ -1,18 +1,22 @@
 import csv
 import io
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_staff, require_approver, require_preparer
 from app.db.session import get_db
+from app.models.document import Document
 from app.models.enums import DocumentStatus, InstitutionStatus
 from app.models.institution import Institution
-from app.models.document import Document
 from app.models.template import DocumentTemplate
 from app.models.user import StaffUser
 from app.schemas.document import BulkImportResult, DocumentCreateRequest, DocumentOut, DocumentRejectRequest
+from app.services.issuance import issue_document
+from app.services.storage import get_document_storage
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -175,3 +179,51 @@ def bulk_import_documents(
 
     db.commit()
     return BulkImportResult(created=created, errors=errors)
+
+
+@router.post("/{document_id}/issue", response_model=DocumentOut)
+def issue_document_endpoint(
+    document_id: str,
+    current_staff: StaffUser = Depends(require_preparer),
+    db: Session = Depends(get_db),
+):
+    document = _get_owned_document(document_id, current_staff, db)
+    if document.status != DocumentStatus.APPROVED:
+        raise HTTPException(
+            status_code=400, detail="Only second-person-approved documents can be issued"
+        )
+
+    template = db.get(DocumentTemplate, document.template_id)
+    institution = db.get(Institution, document.institution_id)
+
+    result = issue_document(db, document, template, institution)
+
+    document.short_code = result.short_code
+    document.sha256_hash = result.sha256_hash
+    document.pdf_path = result.pdf_path
+    document.status = DocumentStatus.ISSUED
+    document.issued_at = datetime.now(timezone.utc)
+
+    db.add(institution)  # may have just been assigned a signing identity
+    db.add(document)
+    db.commit()
+    db.refresh(document)
+    return document
+
+
+@router.get("/{document_id}/download")
+def download_document(
+    document_id: str,
+    current_staff: StaffUser = Depends(require_preparer),
+    db: Session = Depends(get_db),
+):
+    document = _get_owned_document(document_id, current_staff, db)
+    if document.status != DocumentStatus.ISSUED or not document.pdf_path:
+        raise HTTPException(status_code=400, detail="This document has not been issued yet")
+
+    content = get_document_storage().read(document.pdf_path)
+    return Response(
+        content=content,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{document.id}.pdf"'},
+    )

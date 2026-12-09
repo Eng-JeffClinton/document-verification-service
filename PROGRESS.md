@@ -36,9 +36,21 @@ Note: `status=approved` means second-person-approved and ready to sign — the a
 PDF/hash/QR/signature generation that flips it to `issued` is Phase 5.
 
 ## Phase 5 — Crypto core
-- [ ] SHA-256 hashing, QR + short-code generation
-- [ ] PDF generation (ReportLab) merged with template
-- [ ] Local demo X.509 cert + PAdES signing (pyHanko), trusted timestamp
+- [x] SHA-256 hashing, QR + short-code generation (collision-checked against DB)
+- [x] PDF generation (ReportLab) merged with template layout + document data
+- [x] Local demo X.509 cert + PAdES signing (pyHanko) — per-institution, generated on first issuance
+- [x] `POST /documents/{id}/issue` — approved → issued (builds PDF, signs, hashes, stores)
+- [x] `GET /documents/{id}/download` — fetch the signed PDF
+- [ ] RFC 3161 trusted timestamp (deferred — needs a reachable TSA; not required for PAdES-B-B)
+
+Signing identity is a self-signed demo certificate per institution (stands in for AWS KMS —
+see `app/services/signing.py`'s module docstring for the production swap path). Verified the
+embedded PAdES signature cryptographically with pyHanko (`Intact: True`, `Valid: True`); the
+certificate-chain check fails only because it's self-signed with no CA, which is expected —
+our own verification API (Phase 6) checks against the institution's known certificate directly
+rather than relying on generic PKI trust chains. Document storage (`app/services/storage.py`)
+and signing (`app/services/signing.py`) are both behind small interfaces so they can be swapped
+for real S3/KMS later without touching calling code.
 
 ## Phase 6 — Public verification
 - [ ] Verify by QR / short code / file hash

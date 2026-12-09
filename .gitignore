@@ -20,6 +20,9 @@ dist/
 *.sqlite3
 *.db
 
+# Generated signing keys/certs and issued document files (local S3/KMS stand-ins)
+backend/var/
+
 # Blockchain
 contracts/cache/
 contracts/artifacts/
