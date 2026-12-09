@@ -1,0 +1,64 @@
+# Reference "production-like" local stack: Postgres instead of SQLite, a
+# Hardhat node for blockchain anchoring, and the frontend served by Nginx
+# (proxying /api to the backend) instead of Vite's dev server. Day-to-day
+# development uses the native setup in docs/SETUP.md (SQLite, Vite, `npx
+# hardhat node` directly) — this file exists to demonstrate and test the
+# containerized deployment path described in the proposal, and as the base
+# for the real AWS deployment (see infra/terraform/).
+#
+# The values below (passwords, secret key) are throwaway dev-only defaults —
+# never reuse them anywhere real. Run with: docker compose up --build
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: docverify
+      POSTGRES_USER: docverify
+      POSTGRES_PASSWORD: docverify_dev_only
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docverify"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  hardhat:
+    image: node:20-slim
+    working_dir: /contracts
+    volumes:
+      - ./contracts:/contracts
+    command: sh -c "npm install && npx hardhat node --hostname 0.0.0.0"
+    ports:
+      - "8545:8545"
+
+  backend:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      hardhat:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql+psycopg2://docverify:docverify_dev_only@postgres:5432/docverify
+      SECRET_KEY: dev-only-secret-change-me
+      BLOCKCHAIN_RPC_URL: http://hardhat:8545
+      BLOCKCHAIN_PRIVATE_KEY: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+      PUBLIC_VERIFY_BASE_URL: http://localhost:8080/verify
+    volumes:
+      - backend_var:/app/var
+    ports:
+      - "8000:8000"
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres_data:
+  backend_var:

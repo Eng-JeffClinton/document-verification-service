@@ -214,7 +214,35 @@ otherwise):
    `/verify/:id?code=...` and to `/admin/audit-log`) after the fix.
 
 ## Phase 11 — Infra & docs
-- [ ] docker-compose for local dev
-- [ ] GitHub Actions CI
-- [ ] Terraform reference for AWS
-- [ ] ARCHITECTURE.md / SETUP.md / API.md
+- [x] Automated test suite (`backend/tests/`, pytest + FastAPI's `TestClient`) — 18 tests
+      covering registration/login/2FA, the full document lifecycle including credit
+      enforcement and self-approval blocking, public-verification visibility rules, and
+      audit-chain tamper detection. Previously **all** testing had been manual (curl +
+      the real browser) — this was a genuine gap the proposal's own tech list calls out
+      (pytest), now closed. Each test gets an isolated SQLite DB and storage dir via a
+      `tmp_path` fixture; blockchain is disabled in tests (the app is designed to degrade
+      gracefully without it — see `app/services/blockchain.py`) so the suite never depends
+      on a running Hardhat node. 18/18 passing.
+- [x] `backend/Dockerfile`, `frontend/Dockerfile` (multi-stage, Nginx serving the built
+      SPA and reverse-proxying `/api/*`), `docker-compose.yml` at the repo root wiring in
+      Postgres, a Hardhat-node container, the backend, and the frontend — a
+      "production-like" local alternative to the native SQLite/Vite setup used day to day
+- [x] `.github/workflows/ci.yml` — backend tests, a from-scratch migration-chain smoke
+      test, frontend build, contract compile, and both Docker images, on every push/PR
+- [x] `infra/terraform/` — reference AWS deployment (VPC, RDS, S3 ×3, KMS ×2, EC2, SQS,
+      CloudFront, IAM, CloudWatch/CloudTrail) matching the proposal's architecture.
+      **Not applied** — no AWS account/credentials exist in this environment; see its own
+      README for what it does and doesn't do, cost estimates, and the apply checklist
+- [x] `docs/ARCHITECTURE.md`, `docs/SETUP.md`, `docs/API.md`
+
+Caught while writing the tests: two test fixtures used `@riverside.example` /
+`@platform.test` as throwaway email domains — the exact same RFC 2606 reserved-TLD
+rejection as the `.local` issue back in Phase 3 (`.test`, `.example`, `.invalid`,
+`.localhost`, `.local`, `.onion` are all flagged by `email-validator`). Switched every
+test fixture to `.cm` domains; documented the trap in `docs/SETUP.md` so it doesn't
+resurface for whoever creates the next platform admin by hand.
+
+Terraform note: Homebrew core dropped the `terraform` formula (HashiCorp's license
+change); it now lives in `hashicorp/tap`. Installed from there to run `terraform
+validate`/`fmt` locally — syntax and internal references only, no AWS calls, no
+credentials involved.

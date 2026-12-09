@@ -20,14 +20,22 @@ so anyone can verify authenticity, tampering, or revocation without contacting
 the issuer directly.
 
 ## Repo layout
-- `backend/` — FastAPI REST API, business logic, PDF generation & signing
+- `backend/` — FastAPI REST API, business logic, PDF generation, signing, tests
 - `frontend/` — React web app (public verification + institution/admin portals)
 - `contracts/` — Solidity smart contract + Hardhat project for blockchain anchoring
-- `infra/` — docker-compose for local dev, Terraform reference for AWS deployment
+- `infra/terraform/` — reference Terraform for the AWS deployment (not applied — see its README)
+- `docker-compose.yml` — containerized local stack (Postgres + Hardhat + Nginx-served frontend)
 - `docs/` — architecture notes, setup guide, API overview
+- `.github/workflows/ci.yml` — backend tests, frontend build, contract compile, Docker builds
 
 ## Status
-See [`PROGRESS.md`](./PROGRESS.md) for what's built and what's next.
+**Fully built and tested**, backend through frontend. See
+[`PROGRESS.md`](./PROGRESS.md) for the phase-by-phase build log, including
+every bug caught along the way and how it was fixed, plus the handful of
+features explicitly deferred (documented, not forgotten).
 
 ## Local development
-See [`docs/SETUP.md`](./docs/SETUP.md) (added once the backend skeleton exists).
+Start here: [`docs/SETUP.md`](./docs/SETUP.md). System design and request
+flows: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md). Endpoint map:
+[`docs/API.md`](./docs/API.md) (or just run the backend and open `/docs` for
+the full interactive Swagger UI).
