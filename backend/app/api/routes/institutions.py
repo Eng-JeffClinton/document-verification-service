@@ -8,6 +8,7 @@ from app.models.enums import InstitutionStatus
 from app.models.institution import Institution
 from app.models.user import StaffUser
 from app.schemas.auth import InstitutionOut
+from app.services.audit import record_event
 
 router = APIRouter(prefix="/institutions", tags=["institutions"])
 
@@ -37,7 +38,7 @@ def list_institutions(
 @router.post("/{institution_id}/approve", response_model=InstitutionOut)
 def approve_institution(
     institution_id: str,
-    _: StaffUser = Depends(require_platform_admin),
+    current_staff: StaffUser = Depends(require_platform_admin),
     db: Session = Depends(get_db),
 ):
     institution = db.get(Institution, institution_id)
@@ -45,6 +46,12 @@ def approve_institution(
         raise HTTPException(status_code=404, detail="Institution not found")
     institution.status = InstitutionStatus.APPROVED
     db.add(institution)
+    record_event(
+        db,
+        action="institution.approved",
+        institution_id=institution.id,
+        actor_staff_id=current_staff.id,
+    )
     db.commit()
     db.refresh(institution)
     return institution
@@ -53,7 +60,7 @@ def approve_institution(
 @router.post("/{institution_id}/reject", response_model=InstitutionOut)
 def reject_institution(
     institution_id: str,
-    _: StaffUser = Depends(require_platform_admin),
+    current_staff: StaffUser = Depends(require_platform_admin),
     db: Session = Depends(get_db),
 ):
     institution = db.get(Institution, institution_id)
@@ -61,6 +68,12 @@ def reject_institution(
         raise HTTPException(status_code=404, detail="Institution not found")
     institution.status = InstitutionStatus.REJECTED
     db.add(institution)
+    record_event(
+        db,
+        action="institution.rejected",
+        institution_id=institution.id,
+        actor_staff_id=current_staff.id,
+    )
     db.commit()
     db.refresh(institution)
     return institution
@@ -69,7 +82,7 @@ def reject_institution(
 @router.post("/{institution_id}/suspend", response_model=InstitutionOut)
 def suspend_institution(
     institution_id: str,
-    _: StaffUser = Depends(require_platform_admin),
+    current_staff: StaffUser = Depends(require_platform_admin),
     db: Session = Depends(get_db),
 ):
     institution = db.get(Institution, institution_id)
@@ -77,6 +90,12 @@ def suspend_institution(
         raise HTTPException(status_code=404, detail="Institution not found")
     institution.status = InstitutionStatus.SUSPENDED
     db.add(institution)
+    record_event(
+        db,
+        action="institution.suspended",
+        institution_id=institution.id,
+        actor_staff_id=current_staff.id,
+    )
     db.commit()
     db.refresh(institution)
     return institution

@@ -53,9 +53,29 @@ and signing (`app/services/signing.py`) are both behind small interfaces so they
 for real S3/KMS later without touching calling code.
 
 ## Phase 6 — Public verification
-- [ ] Verify by QR / short code / file hash
-- [ ] Revoke / replace workflow
-- [ ] Hash-chained audit log
+- [x] Verify by QR (`GET /verify/{id}?code=`), short code (`GET /verify/by-code/{code}`),
+      and file hash (`POST /verify/by-hash`) — no account required
+- [x] Only issued/revoked/superseded documents are ever visible publicly (drafts/pending/
+      approved are invisible — matches "issuing not enabled until approved")
+- [x] Live re-validation of the embedded PAdES signature on every verification (`signature_intact`)
+- [x] `POST /documents/{id}/revoke` (with reason) and `POST /documents/{id}/replace` →
+      `/submit` → `/approve` → `/issue` (original auto-marked superseded once the
+      replacement is actually issued; stays `revoked` instead if it was revoked, but still
+      links forward via `superseded_by_id`)
+- [x] `POST /verify/report-suspicious` (public)
+- [x] Hash-chained, tamper-evident audit log (`app/services/audit.py`) — every institution/
+      staff/document lifecycle action is recorded; `GET /institutions/audit-log` (own
+      institution) and `GET /admin/audit-log` + `GET /admin/audit-log/verify-chain`
+      (platform admin) recompute the whole chain and report exactly where it breaks
+
+Bug caught and fixed during testing: the chain-verification recompute used a
+timezone-aware `created_at` while SQLite silently drops tzinfo on read-back, so every
+entry looked "tampered" even when nothing had touched it. Fixed by normalizing to a
+naive UTC isoformat before hashing in both the write and verify paths — see the
+`_canonical_payload` docstring in `app/services/audit.py`. Verified by hand: wrote two
+fresh entries (chain reported intact), directly edited one row's `details` in the SQLite
+file to simulate an attacker (chain correctly reported broken at that entry), restored it
+(intact again).
 
 ## Phase 7 — Blockchain anchoring
 - [ ] Solidity `DocumentRegistry` contract + Hardhat local node

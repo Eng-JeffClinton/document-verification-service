@@ -14,6 +14,14 @@ class DocumentRejectRequest(BaseModel):
     note: str
 
 
+class DocumentRevokeRequest(BaseModel):
+    reason: str
+
+
+class DocumentReplaceRequest(BaseModel):
+    data: dict
+
+
 class DocumentOut(BaseModel):
     id: str
     institution_id: str
@@ -30,6 +38,7 @@ class DocumentOut(BaseModel):
     revoked_at: datetime | None
     revoke_reason: str | None
     superseded_by_id: str | None
+    replaces_document_id: str | None
     created_at: datetime
 
     model_config = {"from_attributes": True}

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import auth, documents, health, institutions, staff, templates
+from app.api.routes import audit, auth, documents, health, institutions, staff, templates, verify
 from app.core.config import settings
 
 app = FastAPI(title=settings.app_name)
@@ -20,6 +20,8 @@ app.include_router(institutions.router)
 app.include_router(staff.router)
 app.include_router(templates.router)
 app.include_router(documents.router)
+app.include_router(verify.router)
+app.include_router(audit.router)
 
 
 @app.get("/")

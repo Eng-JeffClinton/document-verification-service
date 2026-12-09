@@ -8,6 +8,7 @@ from app.db.session import get_db
 from app.models.user import StaffUser
 from app.schemas.auth import StaffOut
 from app.schemas.staff import StaffCreateRequest
+from app.services.audit import record_event
 
 router = APIRouter(prefix="/institutions/staff", tags=["staff"])
 
@@ -39,6 +40,14 @@ def create_staff(
         role=payload.role,
     )
     db.add(staff)
+    db.flush()
+    record_event(
+        db,
+        action="staff.created",
+        institution_id=current_staff.institution_id,
+        actor_staff_id=current_staff.id,
+        details={"new_staff_id": staff.id, "role": payload.role.value},
+    )
     db.commit()
     db.refresh(staff)
     return staff
@@ -59,6 +68,13 @@ def deactivate_staff(
 
     staff.is_active = False
     db.add(staff)
+    record_event(
+        db,
+        action="staff.deactivated",
+        institution_id=current_staff.institution_id,
+        actor_staff_id=current_staff.id,
+        details={"deactivated_staff_id": staff.id},
+    )
     db.commit()
     db.refresh(staff)
     return staff

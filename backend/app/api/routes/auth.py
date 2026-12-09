@@ -18,6 +18,7 @@ from app.schemas.auth import (
     TwoFAConfirmRequest,
     TwoFASetupResponse,
 )
+from app.services.audit import record_event
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -51,6 +52,14 @@ def register_institution(payload: RegisterInstitutionRequest, db: Session = Depe
         role=StaffRole.ADMINISTRATOR,
     )
     db.add(admin)
+    db.flush()
+    record_event(
+        db,
+        action="institution.registered",
+        institution_id=institution.id,
+        actor_staff_id=admin.id,
+        details={"institution_name": institution.name},
+    )
     db.commit()
     db.refresh(institution)
     db.refresh(admin)

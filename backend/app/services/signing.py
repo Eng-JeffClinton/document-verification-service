@@ -11,6 +11,7 @@ signature back. Nothing outside this module needs to change for that swap.
 """
 
 import io
+import logging
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -19,10 +20,19 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
+from pyhanko.pdf_utils.reader import PdfFileReader
 from pyhanko.sign import signers
+from pyhanko.sign.validation import validate_pdf_signature
+from pyhanko_certvalidator import ValidationContext
 
 from app.core.config import settings
 from app.models.institution import Institution
+
+# Our demo certs are self-signed with no CA, so chain-of-trust validation
+# always fails loudly in pyhanko_certvalidator's logs — expected, not a bug
+# (see Phase 5/6 notes in PROGRESS.md). Quiet it so verification calls don't
+# spam the server log on every request.
+logging.getLogger("pyhanko_certvalidator").setLevel(logging.CRITICAL)
 
 
 def _generate_self_signed_identity(institution_name: str) -> tuple[bytes, bytes]:
@@ -101,3 +111,21 @@ def sign_pdf_bytes(pdf_bytes: bytes, key_path: str, cert_path: str) -> bytes:
     signature_meta = signers.PdfSignatureMetadata(field_name="DocumentVerificationSignature")
     output = signers.sign_pdf(writer, signature_meta, signer=signer)
     return output.getvalue()
+
+
+def check_signature_intact(pdf_bytes: bytes) -> bool:
+    """
+    Cryptographic intactness check only (not full CA chain-of-trust, which a
+    self-signed demo cert could never pass). Our verification endpoint relies
+    on the institution's known cert in our own database for "who signed this",
+    not generic PKI trust — see this module's docstring.
+    """
+    try:
+        reader = PdfFileReader(io.BytesIO(pdf_bytes))
+        if not reader.embedded_signatures:
+            return False
+        sig = reader.embedded_signatures[0]
+        status = validate_pdf_signature(sig, ValidationContext(trust_roots=[], allow_fetching=False))
+        return bool(status.intact and status.valid)
+    except Exception:
+        return False

@@ -14,7 +14,15 @@ from app.models.enums import DocumentStatus, InstitutionStatus
 from app.models.institution import Institution
 from app.models.template import DocumentTemplate
 from app.models.user import StaffUser
-from app.schemas.document import BulkImportResult, DocumentCreateRequest, DocumentOut, DocumentRejectRequest
+from app.schemas.document import (
+    BulkImportResult,
+    DocumentCreateRequest,
+    DocumentOut,
+    DocumentRejectRequest,
+    DocumentReplaceRequest,
+    DocumentRevokeRequest,
+)
+from app.services.audit import record_event
 from app.services.issuance import issue_document
 from app.services.storage import get_document_storage
 
@@ -73,6 +81,14 @@ def create_document(
         prepared_by=current_staff.id,
     )
     db.add(document)
+    db.flush()
+    record_event(
+        db,
+        action="document.created",
+        institution_id=current_staff.institution_id,
+        document_id=document.id,
+        actor_staff_id=current_staff.id,
+    )
     db.commit()
     db.refresh(document)
     return document
@@ -99,6 +115,13 @@ def submit_document(
 
     document.status = DocumentStatus.PENDING_APPROVAL
     db.add(document)
+    record_event(
+        db,
+        action="document.submitted",
+        institution_id=current_staff.institution_id,
+        document_id=document.id,
+        actor_staff_id=current_staff.id,
+    )
     db.commit()
     db.refresh(document)
     return document
@@ -123,6 +146,13 @@ def approve_document(
     document.approved_by = current_staff.id
     document.review_note = None
     db.add(document)
+    record_event(
+        db,
+        action="document.approved",
+        institution_id=current_staff.institution_id,
+        document_id=document.id,
+        actor_staff_id=current_staff.id,
+    )
     db.commit()
     db.refresh(document)
     return document
@@ -142,6 +172,14 @@ def reject_document(
     document.status = DocumentStatus.DRAFT
     document.review_note = payload.note
     db.add(document)
+    record_event(
+        db,
+        action="document.rejected",
+        institution_id=current_staff.institution_id,
+        document_id=document.id,
+        actor_staff_id=current_staff.id,
+        details={"note": payload.note},
+    )
     db.commit()
     db.refresh(document)
     return document
@@ -206,6 +244,35 @@ def issue_document_endpoint(
 
     db.add(institution)  # may have just been assigned a signing identity
     db.add(document)
+    record_event(
+        db,
+        action="document.issued",
+        institution_id=current_staff.institution_id,
+        document_id=document.id,
+        actor_staff_id=current_staff.id,
+        details={"short_code": document.short_code, "sha256_hash": document.sha256_hash},
+    )
+
+    # If this document is replacing an earlier one, link forward to the
+    # replacement. Only flip status to "superseded" if the original was still
+    # issued — a revoked original stays revoked (a stronger, final signal)
+    # but still points verifiers to the corrected version.
+    if document.replaces_document_id:
+        original = db.get(Document, document.replaces_document_id)
+        if original is not None:
+            original.superseded_by_id = document.id
+            if original.status == DocumentStatus.ISSUED:
+                original.status = DocumentStatus.SUPERSEDED
+            db.add(original)
+            record_event(
+                db,
+                action="document.superseded",
+                institution_id=current_staff.institution_id,
+                document_id=original.id,
+                actor_staff_id=current_staff.id,
+                details={"superseded_by_id": document.id, "original_status": original.status.value},
+            )
+
     db.commit()
     db.refresh(document)
     return document
@@ -227,3 +294,73 @@ def download_document(
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{document.id}.pdf"'},
     )
+
+
+@router.post("/{document_id}/revoke", response_model=DocumentOut)
+def revoke_document(
+    document_id: str,
+    payload: DocumentRevokeRequest,
+    current_staff: StaffUser = Depends(require_approver),
+    db: Session = Depends(get_db),
+):
+    document = _get_owned_document(document_id, current_staff, db)
+    if document.status != DocumentStatus.ISSUED:
+        raise HTTPException(status_code=400, detail="Only issued documents can be revoked")
+
+    document.status = DocumentStatus.REVOKED
+    document.revoked_at = datetime.now(timezone.utc)
+    document.revoke_reason = payload.reason
+    db.add(document)
+    record_event(
+        db,
+        action="document.revoked",
+        institution_id=current_staff.institution_id,
+        document_id=document.id,
+        actor_staff_id=current_staff.id,
+        details={"reason": payload.reason},
+    )
+    db.commit()
+    db.refresh(document)
+    return document
+
+
+@router.post("/{document_id}/replace", response_model=DocumentOut, status_code=201)
+def replace_document(
+    document_id: str,
+    payload: DocumentReplaceRequest,
+    current_staff: StaffUser = Depends(require_preparer),
+    db: Session = Depends(get_db),
+):
+    """
+    Starts a correction: creates a new draft carrying the fixed data. The
+    original is only marked superseded once this replacement is itself
+    issued (see the issue endpoint above) — never leaving a window where the
+    old document is superseded but no valid replacement exists yet.
+    """
+    original = _get_owned_document(document_id, current_staff, db)
+    if original.status not in (DocumentStatus.ISSUED, DocumentStatus.REVOKED):
+        raise HTTPException(
+            status_code=400, detail="Only issued or revoked documents can be replaced"
+        )
+
+    replacement = Document(
+        institution_id=current_staff.institution_id,
+        template_id=original.template_id,
+        data=payload.data,
+        status=DocumentStatus.DRAFT,
+        prepared_by=current_staff.id,
+        replaces_document_id=original.id,
+    )
+    db.add(replacement)
+    db.flush()
+    record_event(
+        db,
+        action="document.replacement_started",
+        institution_id=current_staff.institution_id,
+        document_id=replacement.id,
+        actor_staff_id=current_staff.id,
+        details={"replaces_document_id": original.id},
+    )
+    db.commit()
+    db.refresh(replacement)
+    return replacement
