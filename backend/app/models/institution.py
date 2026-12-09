@@ -24,11 +24,11 @@ class Institution(Base):
     )
 
     # Local demo signing identity (stands in for an AWS KMS key + X.509 cert).
-    # Generated lazily on first issuance — see app/services/signing.py.
+    # Generated lazily on first issuance. See app/services/signing.py.
     signing_key_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     signing_cert_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
-    # Spent one-per-issuance; topped up via Mobile Money (demonstration mode —
+    # Spent one per issuance, topped up via Mobile Money (demonstration mode,
     # see app/services/payments.py). Granted free on approval so a newly
     # approved institution can start issuing immediately.
     issuance_credits: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

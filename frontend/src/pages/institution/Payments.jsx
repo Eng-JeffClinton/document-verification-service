@@ -34,7 +34,7 @@ export default function Payments() {
   return (
     <div className="page">
       <h1>Issuance Credits</h1>
-      <p>Each document issuance spends one credit. Top up with Mobile Money (demonstration mode — no real funds are used).</p>
+      <p>Each document issuance spends one credit. Top up with Mobile Money (demonstration mode: no real funds are used).</p>
 
       {institution && (
         <div className="card" style={{ marginBottom: '1.5rem' }}>
@@ -94,7 +94,7 @@ export default function Payments() {
                     {p.status}
                   </span>
                 </td>
-                <td className="muted">{p.provider_reference || p.failure_reason || '—'}</td>
+                <td className="muted">{p.provider_reference || p.failure_reason || 'None'}</td>
               </tr>
             ))}
             {payments.length === 0 && (

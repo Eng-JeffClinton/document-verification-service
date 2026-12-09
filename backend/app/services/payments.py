@@ -1,10 +1,10 @@
 """
-Mobile Money payments, in demonstration mode (per the proposal — no real
+Mobile Money payments, in demonstration mode (per the proposal, no real
 funds are processed). `MockMobileMoneyProvider` simulates CamPay's role for
-MTN/Orange Mobile Money synchronously, so there's no webhook/callback dance
+MTN/Orange Mobile Money synchronously, so there is no webhook/callback dance
 to stand up locally. Swapping in real CamPay later means implementing this
-same two-method interface against their sandbox/live API and wiring it in
-`get_payment_provider()` — nothing else in the codebase changes.
+same two-method interface against their sandbox/live API and wiring it into
+`get_payment_provider()`. Nothing else in the codebase changes.
 """
 
 import uuid

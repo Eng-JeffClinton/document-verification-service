@@ -1,7 +1,7 @@
 """
 Document storage abstraction. `LocalDocumentStorage` stands in for Amazon S3
 during local development. To move to real S3 later, write an `S3DocumentStorage`
-with the same two methods and swap it in `get_document_storage()` — nothing
+with the same two methods and swap it in `get_document_storage()`. Nothing
 else in the codebase needs to change.
 """
 

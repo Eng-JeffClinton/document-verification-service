@@ -11,7 +11,7 @@ resource "aws_iam_role" "backend" {
 }
 
 # Least-privilege: only the specific KMS operations and resources the
-# backend actually needs — never AdministratorAccess or a wildcard resource.
+# backend actually needs: never AdministratorAccess or a wildcard resource.
 resource "aws_iam_role_policy" "backend" {
   name = "${local.name}-backend"
   role = aws_iam_role.backend.id

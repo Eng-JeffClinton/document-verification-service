@@ -14,7 +14,7 @@ resource "aws_internet_gateway" "main" {
   tags   = { Name = local.name }
 }
 
-# Two public subnets (CloudFront/EC2-facing) and two private subnets (RDS) —
+# Two public subnets (CloudFront/EC2-facing) and two private subnets (RDS).
 # RDS stays unreachable from the public internet, matching the proposal's
 # "keep RDS in a private subnet" requirement.
 resource "aws_subnet" "public" {

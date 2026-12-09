@@ -2,12 +2,12 @@
 # Hardhat node for blockchain anchoring, and the frontend served by Nginx
 # (proxying /api to the backend) instead of Vite's dev server. Day-to-day
 # development uses the native setup in docs/SETUP.md (SQLite, Vite, `npx
-# hardhat node` directly) — this file exists to demonstrate and test the
+# hardhat node` directly). This file exists to demonstrate and test the
 # containerized deployment path described in the proposal, and as the base
 # for the real AWS deployment (see infra/terraform/).
 #
-# The values below (passwords, secret key) are throwaway dev-only defaults —
-# never reuse them anywhere real. Run with: docker compose up --build
+# The values below (passwords, secret key) are throwaway dev-only defaults.
+# Never reuse them anywhere real. Run with: docker compose up --build
 
 services:
   postgres:

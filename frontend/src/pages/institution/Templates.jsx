@@ -28,7 +28,7 @@ export default function Templates() {
   return (
     <div className="page">
       <h1>Document Templates</h1>
-      <p>Design the layout for certificates, transcripts, or attestations — positioning text fields, logos, and the QR code.</p>
+      <p>Design the layout for certificates, transcripts, or attestations: position text fields, logos, and the QR code.</p>
 
       <form className="card row" onSubmit={create} style={{ marginBottom: '1.5rem' }}>
         <input
@@ -57,7 +57,7 @@ export default function Templates() {
             {templates.map((t) => (
               <tr key={t.id}>
                 <td>{t.name}</td>
-                <td className="muted">{t.description || '—'}</td>
+                <td className="muted">{t.description || 'No description'}</td>
                 <td>
                   <span className={`badge ${t.is_active ? 'badge-success' : 'badge-neutral'}`}>
                     {t.is_active ? 'active' : 'inactive'}
@@ -73,7 +73,7 @@ export default function Templates() {
             {templates.length === 0 && (
               <tr>
                 <td colSpan={4} className="muted">
-                  No templates yet — create one above.
+                  No templates yet. Create one above.
                 </td>
               </tr>
             )}

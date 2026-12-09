@@ -11,7 +11,7 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
   restrict_public_buckets = true
 }
 
-# Served only through CloudFront's origin access control (cloudfront.tf) —
+# Served only through CloudFront's origin access control (cloudfront.tf),
 # never directly public.
 resource "aws_s3_bucket_policy" "frontend_cloudfront_only" {
   bucket = aws_s3_bucket.frontend.id
@@ -30,7 +30,7 @@ resource "aws_s3_bucket_policy" "frontend_cloudfront_only" {
   })
 }
 
-# Issued PDFs and template images — encrypted, versioned (so a corrected
+# Issued PDFs and template images: encrypted, versioned (so a corrected
 # re-issue never silently loses the previous file), and never public. This
 # is the production swap-in for app/services/storage.py's local-disk
 # implementation (see that file's docstring).

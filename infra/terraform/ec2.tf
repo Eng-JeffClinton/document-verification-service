@@ -7,7 +7,7 @@ data "aws_ami" "al2023_arm" {
   }
 }
 
-# Installs Docker only — this provisions a capable instance, it does not
+# Installs Docker only. This provisions a capable instance; it does not
 # deploy the application. Pulling and running the backend image (from ECR,
 # pushed by CI) is a separate deploy step (SSM Run Command, CodeDeploy, or
 # simply `docker compose pull && up` over SSH), intentionally not Terraform's

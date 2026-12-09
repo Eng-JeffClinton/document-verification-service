@@ -14,7 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Local signing keys and issued-PDF storage (see app/services/signing.py and
-# app/services/storage.py) — mount a volume here in production so it
+# app/services/storage.py). Mount a volume here in production so it
 # survives container restarts; see infra/docker-compose.yml.
 RUN mkdir -p var/keys var/documents
 

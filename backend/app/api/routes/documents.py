@@ -141,7 +141,7 @@ def approve_document(
     if document.prepared_by == current_staff.id:
         raise HTTPException(
             status_code=400,
-            detail="A second staff member must approve this document — the preparer cannot approve their own work",
+            detail="A second staff member must approve this document. The preparer cannot approve their own work",
         )
 
     document.status = DocumentStatus.APPROVED
@@ -239,7 +239,7 @@ def issue_document_endpoint(
     if institution.issuance_credits < 1:
         raise HTTPException(
             status_code=402,
-            detail="No issuance credits remaining — purchase more via POST /institutions/payments/purchase-credits",
+            detail="No issuance credits remaining. Purchase more via POST /institutions/payments/purchase-credits",
         )
 
     result = issue_document(db, document, template, institution)
@@ -251,7 +251,7 @@ def issue_document_endpoint(
     document.status = DocumentStatus.ISSUED
     document.issued_at = datetime.now(timezone.utc)
 
-    # Best-effort: anchoring failure never blocks issuance — the database
+    # Best-effort: anchoring failure never blocks issuance. The database
     # stays the source of truth (see app/services/blockchain.py docstring).
     anchor_result = anchor_document_hash(document.sha256_hash)
     if anchor_result["success"]:
@@ -277,7 +277,7 @@ def issue_document_endpoint(
 
     # If this document is replacing an earlier one, link forward to the
     # replacement. Only flip status to "superseded" if the original was still
-    # issued — a revoked original stays revoked (a stronger, final signal)
+    # issued. A revoked original stays revoked (a stronger, final signal)
     # but still points verifiers to the corrected version.
     if document.replaces_document_id:
         original = db.get(Document, document.replaces_document_id)
@@ -385,7 +385,7 @@ def replace_document(
     """
     Starts a correction: creates a new draft carrying the fixed data. The
     original is only marked superseded once this replacement is itself
-    issued (see the issue endpoint above) — never leaving a window where the
+    issued (see the issue endpoint above). This never leaves a window where the
     old document is superseded but no valid replacement exists yet.
     """
     original = _get_owned_document(document_id, current_staff.institution_id, db)

@@ -1,10 +1,10 @@
 """
 Blockchain anchoring via the DocumentRegistry smart contract (see
 ../../contracts/contracts/DocumentRegistry.sol). Only a document's SHA-256
-hash ever goes on-chain — never the document or any personal data.
+hash ever goes on-chain, never the document or any personal data.
 
 This is deliberately best-effort: per the proposal, "verification should
-continue from the database if the blockchain network is unavailable" — so
+continue from the database if the blockchain network is unavailable," so
 every public function here returns a clear failure result instead of raising,
 and callers (the issue/revoke endpoints) must not let a blockchain hiccup
 block the core workflow.
@@ -61,7 +61,7 @@ def _hash_to_bytes32(sha256_hex: str) -> bytes:
 
 def _get_contract():
     if not settings.blockchain_contract_address:
-        raise RuntimeError("BLOCKCHAIN_CONTRACT_ADDRESS is not configured — run scripts/deploy_contract.py")
+        raise RuntimeError("BLOCKCHAIN_CONTRACT_ADDRESS is not configured. Run scripts/deploy_contract.py")
 
     w3 = Web3(Web3.HTTPProvider(settings.blockchain_rpc_url))
     if not w3.is_connected():

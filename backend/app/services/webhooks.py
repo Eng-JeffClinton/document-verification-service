@@ -5,8 +5,8 @@ the receiver recomputes the same HMAC over the exact bytes received and
 compares it to the `X-Signature-256` header to confirm the payload came from
 us and wasn't altered in transit.
 
-Delivery is synchronous and best-effort for now — a slow or unreachable
-endpoint only costs a few seconds on the triggering request, it never fails
+Delivery is synchronous and best-effort for now. A slow or unreachable
+endpoint only costs a few seconds on the triggering request; it never fails
 it. Moving this to a queued background worker (the proposal's SQS/background
 worker pattern, same as blockchain anchoring) is the natural next step if
 issuance volume ever makes that latency noticeable.

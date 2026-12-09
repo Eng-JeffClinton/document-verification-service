@@ -35,8 +35,8 @@ export default function RegisterInstitution() {
     return (
       <div className="page" style={{ maxWidth: 480 }}>
         <div className="alert alert-success">
-          Institution registered! A platform administrator must approve it before you can
-          issue documents — you can log in now to check your status.
+          Institution registered. A platform administrator must approve it before you can
+          issue documents. You can log in now to check your status.
         </div>
         <Link className="btn btn-primary" to="/login">
           Go to login

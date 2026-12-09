@@ -12,7 +12,7 @@ resource "aws_security_group" "backend" {
   }
 
   ingress {
-    description = "SSH — restricted to the operator's own address"
+    description = "SSH, restricted to the operator's own address"
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"

@@ -36,8 +36,8 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['institution_id'], ['institutions.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
-    # SQLite can't ALTER a table to add a foreign key constraint directly —
-    # batch mode recreates the table under the hood instead.
+    # SQLite cannot ALTER a table to add a foreign key constraint directly.
+    # Batch mode recreates the table under the hood instead.
     with op.batch_alter_table('documents', schema=None) as batch_op:
         batch_op.add_column(sa.Column('replaces_document_id', sa.String(length=36), nullable=True))
         batch_op.create_foreign_key(

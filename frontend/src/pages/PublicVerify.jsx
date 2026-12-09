@@ -106,7 +106,7 @@ function FileTab({ onResult }) {
         <input type="file" accept="application/pdf" onChange={handleFile} />
       </div>
       <p className="muted">
-        The file is hashed in your browser and never uploaded — only its fingerprint (SHA-256) is sent.
+        The file is hashed in your browser and never uploaded. Only its fingerprint (SHA-256) is sent.
       </p>
       {busy && <p>Hashing {fileName}…</p>}
     </div>
@@ -120,7 +120,7 @@ export default function PublicVerify() {
   return (
     <div className="page" style={{ maxWidth: 640 }}>
       <h1>Verify a Document</h1>
-      <p>Check whether a certificate, transcript, or attestation is genuine, tampered, or revoked — no account needed.</p>
+      <p>Check whether a certificate, transcript, or attestation is genuine, tampered, or revoked. No account needed.</p>
 
       <div className="row" style={{ marginBottom: '1.25rem' }}>
         {TABS.map((t) => (

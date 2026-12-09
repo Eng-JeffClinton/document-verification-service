@@ -63,7 +63,7 @@ export default function Documents() {
             </select>
           </div>
           <div className="field">
-            <label>Document data (JSON — keys should match your template's bound fields)</label>
+            <label>Document data (JSON, keys should match your template's bound fields)</label>
             <textarea rows={6} value={dataText} onChange={(e) => setDataText(e.target.value)} />
           </div>
           <button className="btn btn-primary" type="submit">
@@ -86,11 +86,11 @@ export default function Documents() {
           <tbody>
             {documents.map((d) => (
               <tr key={d.id}>
-                <td>{d.data?.holder_name || Object.values(d.data || {})[0] || '—'}</td>
+                <td>{d.data?.holder_name || Object.values(d.data || {})[0] || 'Untitled'}</td>
                 <td>
                   <span className={`badge ${STATUS_BADGE[d.status]}`}>{d.status.replace('_', ' ')}</span>
                 </td>
-                <td>{d.short_code ? <code>{d.short_code}</code> : '—'}</td>
+                <td>{d.short_code ? <code>{d.short_code}</code> : 'Not issued'}</td>
                 <td className="muted">{new Date(d.created_at).toLocaleDateString()}</td>
                 <td>
                   <Link className="btn btn-secondary btn-sm" to={`/app/documents/${d.id}`}>

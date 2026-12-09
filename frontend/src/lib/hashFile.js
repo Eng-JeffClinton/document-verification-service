@@ -1,4 +1,4 @@
-/** Computes a SHA-256 hex digest entirely in the browser — the file itself is never uploaded. */
+/** Computes a SHA-256 hex digest entirely in the browser. The file itself is never uploaded. */
 export async function sha256OfFile(file) {
   const buffer = await file.arrayBuffer();
   const digest = await crypto.subtle.digest('SHA-256', buffer);

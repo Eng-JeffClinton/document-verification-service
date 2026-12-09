@@ -36,7 +36,7 @@ contracts/node_modules/
 # Claude Code local tooling config (machine-specific, not project source)
 .claude/
 
-# Terraform (.terraform.lock.hcl IS committed — reproducible provider versions)
+# Terraform (.terraform.lock.hcl IS committed, for reproducible provider versions)
 .terraform/
 *.tfstate
 *.tfstate.*

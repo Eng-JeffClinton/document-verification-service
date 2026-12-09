@@ -13,7 +13,7 @@ resource "aws_cloudfront_origin_access_control" "frontend" {
 resource "aws_cloudfront_distribution" "main" {
   enabled             = true
   default_root_object = "index.html"
-  price_class         = "PriceClass_100" # cheapest tier — North America + Europe only
+  price_class         = "PriceClass_100" # cheapest tier, North America and Europe only
 
   origin {
     domain_name              = aws_s3_bucket.frontend.bucket_regional_domain_name
@@ -59,9 +59,9 @@ resource "aws_cloudfront_distribution" "main" {
     max_ttl     = 0
   }
 
-  # SPA client-side routing: a direct load of e.g. /verify/<id> has no
-  # matching S3 object, so fall back to index.html and let React Router
-  # resolve it — same reasoning as frontend/nginx.conf's try_files rule.
+  # SPA client-side routing: a direct load of, for example, /verify/<id> has
+  # no matching S3 object, so fall back to index.html and let React Router
+  # resolve it. Same reasoning as frontend/nginx.conf's try_files rule.
   custom_error_response {
     error_code         = 403
     response_code      = 200

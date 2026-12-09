@@ -45,7 +45,7 @@ variable "db_password" {
 
 variable "db_instance_class" {
   type    = string
-  default = "db.t4g.micro" # smallest Graviton class — fine for a course-project/demo workload
+  default = "db.t4g.micro" # smallest Graviton class, fine for a course-project/demo workload
 }
 
 variable "ec2_instance_type" {
@@ -59,12 +59,12 @@ variable "ec2_key_pair_name" {
 }
 
 variable "ssh_allowed_cidr" {
-  description = "CIDR allowed to SSH into the backend instance — restrict this to your own IP, never 0.0.0.0/0"
+  description = "CIDR allowed to SSH into the backend instance. Restrict this to your own IP, never 0.0.0.0/0"
   type        = string
 }
 
 variable "app_secret_key" {
-  description = "Backend JWT signing secret — set via TF_VAR_app_secret_key, never hardcoded"
+  description = "Backend JWT signing secret. Set via TF_VAR_app_secret_key, never hardcoded"
   type        = string
   sensitive   = true
 }

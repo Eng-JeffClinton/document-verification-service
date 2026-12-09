@@ -23,7 +23,7 @@ def test_full_issuance_lifecycle(client, approved_institution):
     assert issued["status"] == "issued"
     assert issued["short_code"]
     assert issued["sha256_hash"]
-    assert issued["blockchain_tx_hash"] is None  # blockchain disabled in tests — must not block issuance
+    assert issued["blockchain_tx_hash"] is None  # blockchain disabled in tests, must not block issuance
 
     download = client.get(f"/api/documents/{document_id}/download", headers=inst["admin_headers"])
     assert download.status_code == 200
@@ -41,7 +41,7 @@ def test_preparer_cannot_approve_own_document(client, approved_institution):
     client.post(f"/api/documents/{document_id}/submit", headers=inst["admin_headers"])
 
     # Alice is both the preparer (she created it) and an administrator (who
-    # can normally approve) — but not her own work.
+    # can normally approve), but not her own work.
     response = client.post(f"/api/documents/{document_id}/approve", headers=inst["admin_headers"])
     assert response.status_code == 400
     assert "second staff member" in response.json()["detail"]
@@ -80,7 +80,7 @@ def test_issuance_blocked_without_credits(client, approved_institution):
         result = client.post(f"/api/documents/{document_id}/issue", headers=inst["admin_headers"])
         assert result.status_code == 200
 
-    # One more should now be rejected — no credits left.
+    # One more should now be rejected: no credits left.
     create = client.post(
         "/api/documents",
         json={"template_id": inst["template_id"], "data": {"holder_name": "One Too Many"}},

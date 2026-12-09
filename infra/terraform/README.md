@@ -1,72 +1,73 @@
-# AWS Deployment (Reference — Not Applied)
+# AWS Deployment (Reference, Not Applied)
 
 This is the production deployment path described in the proposal's
-architecture section: EC2 + RDS + S3 + KMS as the core, with CloudFront, SQS,
-IAM, CloudWatch and CloudTrail supporting it. **Nobody has run `terraform
-apply` against this** — it was written and `terraform validate`-checked for
-syntax/internal-consistency only, since this project has no AWS account or
-credentials available. Review it carefully, understand what each resource
-costs, and only apply it against an AWS account you control.
+architecture section: EC2, RDS, S3, and KMS as the core, with CloudFront,
+SQS, IAM, CloudWatch, and CloudTrail supporting it. **Nobody has run
+`terraform apply` against this.** It was written and checked with `terraform
+validate` for syntax and internal consistency only, since this project has
+no AWS account or credentials available. Review it carefully, understand
+what each resource costs, and only apply it against an AWS account you control.
 
 ## What this provisions
 
-- VPC with public subnets (EC2, CloudFront-facing) and private subnets (RDS only)
-- RDS PostgreSQL, encrypted, not publicly accessible
-- Two S3 buckets: frontend static build, and encrypted/versioned issued-document storage
-- KMS: one key encrypting document storage, one `SIGN_VERIFY` key as the starting point
-  for production document signing (see `kms.tf`'s comment on per-institution keys)
-- An EC2 instance (Graviton/ARM, Docker pre-installed via user-data) for the backend
-- SQS queue + dead-letter queue for background jobs (blockchain anchoring, webhooks —
-  currently run synchronously/inline in the app; see those services' docstrings)
-- CloudFront distribution: serves the frontend from S3, forwards `/api/*` to the backend
-- CloudWatch log group + a CloudTrail trail (AWS API-level audit, distinct from and
+- A VPC with public subnets (EC2 and CloudFront-facing) and private subnets (RDS only)
+- RDS PostgreSQL, encrypted and not publicly accessible
+- Two S3 buckets: the frontend static build, and encrypted/versioned issued-document storage
+- KMS: one key encrypting document storage, and one `SIGN_VERIFY` key as the starting point
+  for production document signing (see the comment on per-institution keys in `kms.tf`)
+- An EC2 instance (Graviton/ARM, with Docker pre-installed via user data) for the backend
+- An SQS queue and dead-letter queue for background jobs (blockchain anchoring and
+  webhooks currently run synchronously, inline in the app; see those services' docstrings)
+- A CloudFront distribution that serves the frontend from S3 and forwards `/api/*` to the backend
+- A CloudWatch log group and a CloudTrail trail (AWS API-level audit, distinct from and
   complementary to the app's own hash-chained audit log)
-- IAM role scoped to exactly what the backend needs — no wildcard resources, no
+- An IAM role scoped to exactly what the backend needs, with no wildcard resources and no
   `AdministratorAccess`
 
-## What this does NOT do
+## What this does not do
 
 - **Deploy the application.** The EC2 instance has Docker installed and nothing else.
   Getting the backend image onto it (build in CI, push to ECR, pull and run on the
-  instance via SSM Run Command or similar) is a separate step, deliberately not
-  Terraform's job — baking a specific release into infrastructure code means
-  re-applying Terraform for every deploy, which is the wrong tool for that.
-- **Uploading the frontend build.** `npm run build` in `frontend/`, then sync
+  instance via SSM Run Command or similar) is a separate step, deliberately left out of
+  Terraform. Baking a specific release into infrastructure code would mean re-applying
+  Terraform for every deploy, which is the wrong tool for that job.
+- **Upload the frontend build.** Run `npm run build` in `frontend/`, sync
   `frontend/dist/` to the `frontend_bucket_name` output, then invalidate the
   CloudFront distribution.
-- **A custom domain / real TLS certificate.** Ships with CloudFront's default
-  certificate. Attach a domain via Route 53 + a Certificate Manager cert (both
-  listed as optional in the proposal) when ready.
-- **Per-institution signing keys.** One shared KMS signing key is provisioned as a
-  starting point; see `kms.tf` for why per-institution keys belong in the
-  application layer (created dynamically via the AWS SDK when an institution is
-  approved), not in this static Terraform config.
-- **Legal/compliance sign-off.** The proposal explicitly notes Cameroon's
-  electronic-signature and data-protection requirements need confirming with ANTIC
-  or a legal adviser before any of this touches real documents.
+- **Attach a custom domain or a real TLS certificate.** This ships with CloudFront's
+  default certificate. Attach a domain through Route 53 and a Certificate Manager
+  certificate, both listed as optional in the proposal, when ready.
+- **Provision per-institution signing keys.** One shared KMS signing key is provisioned
+  as a starting point. See `kms.tf` for why per-institution keys belong in the
+  application layer, created dynamically through the AWS SDK when an institution is
+  approved, rather than in this static Terraform config.
+- **Provide legal or compliance sign-off.** The proposal explicitly notes that Cameroon's
+  electronic-signature and data-protection requirements need confirming with ANTIC or a
+  legal adviser before any of this touches real documents.
 
 ## Before you apply anything
 
 1. Install Terraform and configure AWS credentials (`aws configure`) for an account
-   you understand the billing for.
-2. `cp terraform.tfvars.example terraform.tfvars` and fill in your own values — or
+   whose billing you understand.
+2. Copy `terraform.tfvars.example` to `terraform.tfvars` and fill in your own values, or
    better, export `TF_VAR_db_password` and `TF_VAR_app_secret_key` as environment
    variables instead of writing secrets to a file at all.
-3. `terraform init`
-4. `terraform plan` — **read the full plan.** Confirm the resource list and
-   estimated changes match your expectations before going further.
-5. Only then `terraform apply`.
+3. Run `terraform init`.
+4. Run `terraform plan` and read the full plan. Confirm the resource list and estimated
+   changes match your expectations before going further.
+5. Only then run `terraform apply`.
 
 ## Estimated running cost
 
-Rough, us-east-1-ish pricing, before any traffic: `db.t4g.micro` RDS (~$12-15/mo),
-`t4g.small` EC2 (~$12/mo), S3/CloudFront/SQS/KMS (usage-based, a few dollars/month at
-low volume). This is a guide, not a quote — check the AWS Pricing Calculator for your
-actual region and usage before applying.
+Rough, US-East-1-style pricing, before any traffic: a `db.t4g.micro` RDS instance costs
+roughly 12 to 15 dollars a month, a `t4g.small` EC2 instance roughly 12 dollars a month,
+and S3, CloudFront, SQS, and KMS are usage-based, typically a few dollars a month at low
+volume. This is a guide, not a quote. Check the AWS Pricing Calculator for your actual
+region and usage before applying.
 
 ## Tearing down
 
 `terraform destroy` removes everything Terraform created. The RDS instance takes a
-final snapshot first (`skip_final_snapshot = false` in `rds.tf`) — delete that
-snapshot separately in the RDS console once you're sure you don't need it, or it
-keeps billing for storage indefinitely.
+final snapshot first (`skip_final_snapshot = false` in `rds.tf`). Delete that snapshot
+separately in the RDS console once you are sure you do not need it, since it keeps
+billing for storage indefinitely otherwise.

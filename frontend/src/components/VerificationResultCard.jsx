@@ -6,7 +6,7 @@ const STATUS_META = {
 };
 
 function formatDate(value) {
-  if (!value) return '—';
+  if (!value) return 'Not available';
   return new Date(value).toLocaleString();
 }
 
@@ -37,7 +37,7 @@ export default function VerificationResultCard({ result }) {
       </div>
 
       {result.result === 'revoked' && (
-        <div className="alert alert-error">This document has been revoked. Reason: {result.revoke_reason || '—'}</div>
+        <div className="alert alert-error">This document has been revoked. Reason: {result.revoke_reason || 'Not provided'}</div>
       )}
       {result.result === 'superseded' && (
         <div className="alert alert-info">

@@ -8,7 +8,7 @@ export default function ReportSuspiciousForm({ documentId, shortCode }) {
   const [busy, setBusy] = useState(false);
 
   if (sent) {
-    return <p className="muted">Thanks — your report was received.</p>;
+    return <p className="muted">Thank you. Your report was received.</p>;
   }
 
   if (!open) {

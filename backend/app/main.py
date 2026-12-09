@@ -27,7 +27,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Every backend endpoint lives under /api — this keeps the whole un-prefixed
+# Every backend endpoint lives under /api. This keeps the whole un-prefixed
 # path space (/verify, /admin, etc.) free for the frontend's own routes of
 # the same name without colliding with the API's resource paths. See
 # PROGRESS.md's Phase 10 notes for the bug this fixes.

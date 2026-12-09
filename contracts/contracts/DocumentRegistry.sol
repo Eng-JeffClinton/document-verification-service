@@ -3,12 +3,12 @@ pragma solidity ^0.8.24;
 
 /// @title DocumentRegistry
 /// @notice Anchors document hashes and revocation events for the Document
-/// Verification Service. Only the hash and status ever go on-chain — never
+/// Verification Service. Only the hash and status ever go on-chain, never
 /// the document itself or any personal data, matching the proposal's
 /// "only hashes, not documents or personal data" privacy requirement.
 /// @dev In this demo deployment, every institution anchors through one
 /// shared backend wallet (`msg.sender` below), so on-chain `issuer` identifies
-/// the platform's anchoring service, not the individual institution — the
+/// the platform's anchoring service, not the individual institution. The
 /// institution is still recorded off-chain in the application database and
 /// linked to the document hash there. A production deployment could give
 /// each institution its own wallet for a stronger on-chain issuer identity.

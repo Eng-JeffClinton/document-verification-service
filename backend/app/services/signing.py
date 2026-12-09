@@ -3,7 +3,7 @@ Document signing identity and PAdES signing.
 
 `ensure_institution_signing_identity` generates a self-signed RSA key + X.509
 certificate per institution and writes them to local disk the first time an
-institution issues a document — this is the project's declared "demonstration
+institution issues a document. This is the project's declared "demonstration
 certificate" (see the proposal's Security section). In production, this whole
 module is replaced with calls to AWS KMS: the private key is generated inside
 KMS and never leaves it, the backend only ever sends a digest and receives a
@@ -29,8 +29,8 @@ from app.core.config import settings
 from app.models.institution import Institution
 
 # Our demo certs are self-signed with no CA, so chain-of-trust validation
-# always fails loudly in pyhanko_certvalidator's logs — expected, not a bug
-# (see Phase 5/6 notes in PROGRESS.md). Quiet it so verification calls don't
+# always fails loudly in pyhanko_certvalidator's logs. This is expected, not
+# a bug (see Phase 5/6 notes in PROGRESS.md). Quiet it so verification calls don't
 # spam the server log on every request.
 logging.getLogger("pyhanko_certvalidator").setLevel(logging.CRITICAL)
 
@@ -118,7 +118,7 @@ def check_signature_intact(pdf_bytes: bytes) -> bool:
     Cryptographic intactness check only (not full CA chain-of-trust, which a
     self-signed demo cert could never pass). Our verification endpoint relies
     on the institution's known cert in our own database for "who signed this",
-    not generic PKI trust — see this module's docstring.
+    not generic PKI trust. See this module's docstring.
     """
     try:
         reader = PdfFileReader(io.BytesIO(pdf_bytes))

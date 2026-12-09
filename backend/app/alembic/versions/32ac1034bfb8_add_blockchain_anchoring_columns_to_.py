@@ -21,7 +21,7 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     """Upgrade schema."""
     # Plain ADD COLUMN works fine natively on SQLite (unlike constraint
-    # changes, which need batch mode — see the previous migration for that).
+    # changes, which need batch mode; see the previous migration for that).
     op.add_column('documents', sa.Column('blockchain_tx_hash', sa.String(length=80), nullable=True))
     op.add_column('documents', sa.Column('blockchain_block_number', sa.Integer(), nullable=True))
     op.add_column('documents', sa.Column('blockchain_revoke_tx_hash', sa.String(length=80), nullable=True))

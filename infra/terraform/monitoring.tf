@@ -3,7 +3,7 @@ resource "aws_cloudwatch_log_group" "backend" {
   retention_in_days = 30
 }
 
-# Audits AWS API calls (KMS key use, S3 access, IAM changes) — distinct from
+# Audits AWS API calls (KMS key use, S3 access, IAM changes), distinct from
 # and complementary to the application's own hash-chained audit log
 # (app/services/audit.py), which records business events like approvals and
 # revocations, not infrastructure-level API calls.

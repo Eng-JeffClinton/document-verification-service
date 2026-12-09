@@ -17,7 +17,7 @@ export class ApiError extends Error {
   }
 }
 
-// Every backend route lives under /api (see backend/app/main.py) — this is
+// Every backend route lives under /api (see backend/app/main.py). This is
 // the one place that needs to know that, so callers just pass resource
 // paths like '/documents' and never have to think about it.
 export const API_BASE = '/api';

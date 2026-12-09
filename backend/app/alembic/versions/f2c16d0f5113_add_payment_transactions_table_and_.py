@@ -45,9 +45,9 @@ def upgrade() -> None:
 
     # This dev database never actually got the replaces_document_id FK created
     # (an earlier `alembic stamp` shortcut skipped the batch migration that
-    # would have added it — see PROGRESS.md's Phase 6/7 notes). Fixing it here,
+    # would have added it; see PROGRESS.md's Phase 6/7 notes). Fixing it here,
     # for real this time, with batch mode and a check so this is a no-op on a
-    # database that already has it (e.g. anyone running the full chain fresh).
+    # database that already has it (for example anyone running the full chain fresh).
     inspector = sa.inspect(op.get_bind())
     existing_fks = {fk["name"] for fk in inspector.get_foreign_keys("documents")}
     if "fk_documents_replaces_document_id" not in existing_fks:

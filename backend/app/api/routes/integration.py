@@ -2,9 +2,9 @@
 API-key-authenticated endpoints for school-system integration (the proposal's
 "REST APIs ... for integration with existing school systems"). Deliberately
 narrow: an external system can create draft documents and check their
-status, but every document — API-sourced or not — still goes through the
-normal staff submit → second-person-approve → issue workflow before it's
-ever signed. API keys cannot sign or issue documents themselves.
+status, but every document, whether API-sourced or not, still goes through
+the normal staff submit, second-person-approve, then issue workflow before
+it is ever signed. API keys cannot sign or issue documents themselves.
 """
 
 from fastapi import APIRouter, Depends, HTTPException

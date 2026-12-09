@@ -2,7 +2,7 @@
 Public verification: no account required, matching the proposal's requirement
 that anyone can check a document by QR, short code, or file hash. Only
 documents that have actually been issued (or later revoked/superseded) are
-ever visible here — drafts, pending-approval, and approved-but-not-yet-issued
+ever visible here. Drafts, pending-approval, and approved-but-not-yet-issued
 documents are invisible to the outside world.
 """
 

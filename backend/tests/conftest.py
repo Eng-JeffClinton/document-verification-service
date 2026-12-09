@@ -21,8 +21,8 @@ from app.models.user import StaffUser
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     """
-    A fresh SQLite database and isolated storage/keys directories per test —
-    tests never share state and never touch the developer's own app.db.
+    A fresh SQLite database and isolated storage/keys directories per test.
+    Tests never share state and never touch the developer's own app.db.
     Blockchain is disabled so tests don't depend on a running Hardhat node;
     app/services/blockchain.py is designed to degrade gracefully for exactly
     this reason (see its docstring), so issuance still works, just without an

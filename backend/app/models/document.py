@@ -30,7 +30,7 @@ class Document(Base):
     sha256_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     pdf_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
-    # Best-effort blockchain anchoring (see app/services/blockchain.py) — null
+    # Best-effort blockchain anchoring (see app/services/blockchain.py). Null
     # if anchoring failed or was unreachable; the database remains the source
     # of truth either way.
     blockchain_tx_hash: Mapped[str | None] = mapped_column(String(80), nullable=True)
@@ -38,7 +38,7 @@ class Document(Base):
     blockchain_revoke_tx_hash: Mapped[str | None] = mapped_column(String(80), nullable=True)
 
     # Null when the draft originated from the integration API rather than a
-    # staff member (see app/api/routes/integration.py) — it must still go
+    # staff member (see app/api/routes/integration.py). It must still go
     # through the normal submit/approve/issue flow by staff either way.
     prepared_by: Mapped[str | None] = mapped_column(String(36), ForeignKey("staff_users.id"), nullable=True)
     created_via_api_key_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("api_keys.id"), nullable=True)

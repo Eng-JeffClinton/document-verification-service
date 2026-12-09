@@ -17,7 +17,7 @@ class DocumentTemplate(Base):
     (text bound to a data field, static text, logos, signature images, and
     placeholders for the system-generated QR code / short code). The exact
     shape is owned by the frontend template designer (Phase 10) and the PDF
-    renderer (Phase 5) — kept as free-form JSON here rather than a rigid
+    renderer (Phase 5), and is kept as free-form JSON here rather than a rigid
     schema so the designer can evolve without a migration each time.
     """
 

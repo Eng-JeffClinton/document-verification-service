@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 class ApiKey(Base):
     """
-    The raw key is only ever shown once, at creation — we store a bcrypt hash
+    The raw key is only ever shown once, at creation. We store a bcrypt hash
     (via app.core.security, same as passwords) plus a short prefix so a
     listing can identify which key is which without ever re-exposing it.
     """

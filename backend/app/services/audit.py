@@ -24,7 +24,7 @@ def _canonical_payload(
     """
     Shared by record_event (hashing a fresh, timezone-aware datetime) and
     verify_chain (hashing a datetime read back from SQLite, which silently
-    drops tzinfo on round-trip — see PROGRESS.md). Normalizing to a naive
+    drops tzinfo on round-trip (see PROGRESS.md). Normalizing to a naive
     UTC isoformat here makes both call sites produce an identical string
     for the same instant, regardless of which path it came from.
     """
@@ -55,7 +55,7 @@ def record_event(
     details: dict | None = None,
 ) -> AuditLogEntry:
     """
-    Appends a tamper-evident entry. Does not commit — callers should add this
+    Appends a tamper-evident entry. Does not commit; callers should add this
     to the same transaction as the business-logic change it's recording, so
     the two can never drift apart.
     """

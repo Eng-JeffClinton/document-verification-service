@@ -53,7 +53,7 @@ export default function Integrations() {
         <h3>API Keys</h3>
         {newKey && (
           <div className="alert alert-success" style={{ wordBreak: 'break-all' }}>
-            Copy this now — it won't be shown again: <code>{newKey}</code>
+            Copy this now. It will not be shown again: <code>{newKey}</code>
           </div>
         )}
         <form className="row" onSubmit={createKey} style={{ marginBottom: '1rem' }}>
@@ -102,7 +102,7 @@ export default function Integrations() {
         <h3>Webhooks</h3>
         {newSecret && (
           <div className="alert alert-success" style={{ wordBreak: 'break-all' }}>
-            Signing secret — copy this now: <code>{newSecret}</code>
+            Signing secret, copy this now: <code>{newSecret}</code>
           </div>
         )}
         <form className="row" onSubmit={createWebhook} style={{ marginBottom: '1rem' }}>

@@ -15,8 +15,8 @@ class WebhookSubscription(Base):
     """
     `secret` is stored in plaintext (not hashed) because, unlike a password or
     API key, it must be read back on every delivery to compute the HMAC
-    signature — this is standard practice for webhook secrets (e.g. Stripe,
-    GitHub). A production deployment would keep it in AWS Secrets Manager
+    signature. This is standard practice for webhook secrets (for example
+    Stripe or GitHub). A production deployment would keep it in AWS Secrets Manager
     rather than the database directly.
     """
 

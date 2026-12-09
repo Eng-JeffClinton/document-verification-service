@@ -29,7 +29,7 @@ export default function AuditLog() {
         <div className={`alert ${chainStatus.intact ? 'alert-success' : 'alert-error'}`}>
           {chainStatus.intact
             ? `Chain intact across ${chainStatus.entries_checked} entries.`
-            : `Chain broken at entry #${chainStatus.broken_at_entry_id} — the log may have been tampered with.`}
+            : `Chain broken at entry #${chainStatus.broken_at_entry_id}. The log may have been tampered with.`}
         </div>
       )}
 
@@ -51,8 +51,8 @@ export default function AuditLog() {
                 <td>
                   <code>{e.action}</code>
                 </td>
-                <td className="muted">{e.institution_id ? e.institution_id.slice(0, 8) : '—'}</td>
-                <td className="muted">{e.document_id ? e.document_id.slice(0, 8) : '—'}</td>
+                <td className="muted">{e.institution_id ? e.institution_id.slice(0, 8) : 'None'}</td>
+                <td className="muted">{e.document_id ? e.document_id.slice(0, 8) : 'None'}</td>
                 <td className="muted" style={{ maxWidth: 320, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {JSON.stringify(e.details)}
                 </td>

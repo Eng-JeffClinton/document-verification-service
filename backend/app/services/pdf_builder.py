@@ -2,7 +2,7 @@
 Merges a DocumentTemplate's layout with a Document's data into an unsigned PDF.
 Coordinates are treated as top-left pixel-style (x, y) on the chosen page size,
 matching how a canvas-based frontend designer (Fabric.js, Phase 10) naturally
-produces them — this module converts to ReportLab's bottom-left origin.
+produces them. This module converts to ReportLab's bottom-left origin.
 """
 
 import io
@@ -57,7 +57,7 @@ def build_unsigned_pdf(
 
         elif element_type in ("image", "signature_image"):
             # Real uploaded logos/signature images arrive with the frontend
-            # template designer (Phase 10) — placeholder box until then.
+            # template designer (Phase 10). This is a placeholder box until then.
             box_width = element.get("width", 100)
             box_height = element.get("height", 50)
             pdf.setStrokeColorRGB(0.7, 0.7, 0.7)

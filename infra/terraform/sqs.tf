@@ -1,8 +1,8 @@
 # Background jobs the backend currently runs synchronously, best-effort,
 # inline on the request (see app/services/blockchain.py and
-# app/services/webhooks.py docstrings) — move them here once issuance volume
+# app/services/webhooks.py docstrings). Move them here once issuance volume
 # makes that latency noticeable. A dead-letter queue catches jobs that
-# repeatedly fail (e.g. blockchain outage) so they can be retried or
+# repeatedly fail (for example a blockchain outage) so they can be retried or
 # inspected rather than silently dropped.
 resource "aws_sqs_queue" "background_jobs_dlq" {
   name                      = "${local.name}-background-jobs-dlq"
