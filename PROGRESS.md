@@ -166,9 +166,52 @@ in `app/api/routes/documents.py` to take a plain `institution_id: str` instead o
 instead of duck-typing a fake staff object.
 
 ## Phase 10 — Frontend
-- [ ] Public verification page
-- [ ] Institution portal (login, template designer, issuance, staff, payments)
-- [ ] Platform-admin portal
+- [x] React + Vite app (`frontend/`), plain JS, React Router, hand-rolled CSS design system
+      (no UI kit, kept light for the dev machine)
+- [x] Public verification page (`/verify`) — scan QR (`html5-qrcode`), enter short code, or
+      check a file (SHA-256 hashed in-browser via Web Crypto, never uploaded); QR deep-link
+      route `/verify/:documentId` matches exactly what's encoded in each issued PDF's QR
+- [x] Staff login (with TOTP step) and institution self-registration
+- [x] Institution portal (`/app/*`): dashboard, template designer (Fabric.js canvas — add/drag/
+      resize text fields bound to data keys, QR/short-code/logo/signature placeholders, save/
+      load round-trips through the same coordinate space the backend's PDF renderer uses),
+      documents (create draft, submit/approve/reject/issue/revoke/replace, PDF download),
+      staff management, Mobile Money payments + history, API keys + webhooks
+- [x] Platform-admin portal (`/admin/*`): institution approve/reject/suspend, audit log viewer
+      with one-click chain-integrity verification
+- [x] Verified by hand through the actual running app (backend + local Hardhat node + Vite
+      dev server together), not just by reading the code — logged in, built a template,
+      walked a document through its full lifecycle including blockchain anchoring, downloaded
+      the signed PDF, bought mock Mobile Money credits, created an API key and a webhook,
+      approved an institution as platform admin, and verified the audit chain
+
+Two real bugs caught and fixed during this testing pass (both would have shipped silently
+otherwise):
+1. **Template designer duplicated every element on load.** The canvas-setup `useEffect`
+   fetched the template and populated Fabric objects into a ref array with no cleanup
+   between runs. This is normally invisible, but React's Strict Mode double-invokes effects
+   in development specifically to catch this, and — more importantly — the same effect
+   re-runs for real in production whenever a user navigates from one template straight to
+   another (same route pattern, same component instance, just a changed `:templateId`) while
+   the previous fetch might still be in flight. Fixed by resetting the tracking ref in the
+   effect's cleanup and adding a `cancelled` guard around the async fetch callback.
+2. **`/verify` and `/admin` frontend routes collided with the backend's own `/verify` and
+   `/admin` API path prefixes.** Client-side navigation (React Router) never noticed, because
+   it never issues a real HTTP request for the route itself — so every bit of testing done by
+   clicking through the app worked fine. It broke only on an actual full page load: a direct
+   URL, a refresh, or — critically — scanning a QR code with a phone camera, which opens the
+   embedded verification link in a brand-new browser tab. That request hit the Vite dev proxy,
+   matched the `/verify` or `/admin` prefix, and got forwarded straight to the FastAPI backend
+   instead of serving the frontend at all, returning a bare `{"detail":"Not authenticated"}`
+   instead of the verification page. Fixed at the root rather than patched around: every
+   backend route now lives under `/api` (`app.include_router(..., prefix="/api")` in
+   `backend/app/main.py` — a one-line change per router, no individual router files touched
+   except `integration.py`, whose own `/api/v1` prefix became `/v1` so the final path stays
+   unchanged), which frees the entire un-prefixed path space for frontend routes with no
+   namespace collision possible. The frontend's `api/client.js` now prepends `/api` to every
+   call in one place, and `vite.config.js`'s proxy config collapsed from six listed prefixes
+   to just `/api`. Re-verified the exact failing scenario (a real full-page navigation to
+   `/verify/:id?code=...` and to `/admin/audit-log`) after the fix.
 
 ## Phase 11 — Infra & docs
 - [ ] docker-compose for local dev

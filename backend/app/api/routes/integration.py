@@ -20,7 +20,7 @@ from app.models.institution import Institution
 from app.schemas.document import DocumentCreateRequest, DocumentOut
 from app.services.audit import record_event
 
-router = APIRouter(prefix="/api/v1", tags=["integration-api"])
+router = APIRouter(prefix="/v1", tags=["integration-api"])
 
 
 @router.post("/documents", response_model=DocumentOut, status_code=201)
