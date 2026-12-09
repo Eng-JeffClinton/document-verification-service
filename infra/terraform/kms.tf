@@ -23,11 +23,11 @@ resource "aws_kms_alias" "documents" {
 # Terraform should manage, since institutions are created dynamically
 # through the app, not known ahead of time at infrastructure-provisioning time.
 resource "aws_kms_key" "document_signing" {
-  description             = "${local.name} document signing key"
-  key_usage               = "SIGN_VERIFY"
+  description              = "${local.name} document signing key"
+  key_usage                = "SIGN_VERIFY"
   customer_master_key_spec = "RSA_2048"
-  deletion_window_in_days = 30
-  tags                    = { Name = "${local.name}-document-signing" }
+  deletion_window_in_days  = 30
+  tags                     = { Name = "${local.name}-document-signing" }
 }
 
 resource "aws_kms_alias" "document_signing" {

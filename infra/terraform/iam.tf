@@ -19,9 +19,9 @@ resource "aws_iam_role_policy" "backend" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "DocumentStorage"
-        Effect = "Allow"
-        Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+        Sid      = "DocumentStorage"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
         Resource = "${aws_s3_bucket.documents.arn}/*"
       },
       {

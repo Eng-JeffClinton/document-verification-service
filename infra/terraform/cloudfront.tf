@@ -26,9 +26,9 @@ resource "aws_cloudfront_distribution" "main" {
     origin_id   = "backend-ec2"
     custom_origin_config {
       http_port              = 80
-      https_port              = 443
-      origin_protocol_policy  = "http-only" # terminate TLS at CloudFront; see README for the HTTPS-to-origin alternative
-      origin_ssl_protocols    = ["TLSv1.2"]
+      https_port             = 443
+      origin_protocol_policy = "http-only" # terminate TLS at CloudFront; see README for the HTTPS-to-origin alternative
+      origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
 
