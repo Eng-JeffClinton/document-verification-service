@@ -22,3 +22,18 @@ class DocumentStatus(str, enum.Enum):
     ISSUED = "issued"
     REVOKED = "revoked"
     SUPERSEDED = "superseded"
+
+
+class PaymentStatus(str, enum.Enum):
+    PENDING = "pending"
+    SUCCESS = "success"
+    FAILED = "failed"
+
+
+class PaymentProvider(str, enum.Enum):
+    MTN_MOMO = "mtn_momo"
+    ORANGE_MONEY = "orange_money"
+
+
+class PaymentPurpose(str, enum.Enum):
+    ISSUANCE_CREDITS = "issuance_credits"

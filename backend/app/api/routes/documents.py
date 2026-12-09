@@ -235,7 +235,14 @@ def issue_document_endpoint(
     template = db.get(DocumentTemplate, document.template_id)
     institution = db.get(Institution, document.institution_id)
 
+    if institution.issuance_credits < 1:
+        raise HTTPException(
+            status_code=402,
+            detail="No issuance credits remaining — purchase more via POST /institutions/payments/purchase-credits",
+        )
+
     result = issue_document(db, document, template, institution)
+    institution.issuance_credits -= 1
 
     document.short_code = result.short_code
     document.sha256_hash = result.sha256_hash

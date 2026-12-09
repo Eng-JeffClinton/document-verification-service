@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_staff, require_platform_admin
+from app.core.config import settings
 from app.db.session import get_db
 from app.models.enums import InstitutionStatus
 from app.models.institution import Institution
@@ -45,12 +46,14 @@ def approve_institution(
     if institution is None:
         raise HTTPException(status_code=404, detail="Institution not found")
     institution.status = InstitutionStatus.APPROVED
+    institution.issuance_credits += settings.free_credits_on_institution_approval
     db.add(institution)
     record_event(
         db,
         action="institution.approved",
         institution_id=institution.id,
         actor_staff_id=current_staff.id,
+        details={"free_credits_granted": settings.free_credits_on_institution_approval},
     )
     db.commit()
     db.refresh(institution)

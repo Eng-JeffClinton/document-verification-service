@@ -111,8 +111,28 @@ Setup notes:
   and verified the *full* migration chain end-to-end against a brand-new empty database
   — confirms anyone cloning the repo fresh gets a fully correct schema, FK included.
 
-## Phase 8 — Payments (mock CamPay)
-- [ ] Issuance credits, premium verification flag, receipts/history
+## Phase 8 — Payments (mock Mobile Money)
+- [x] `PaymentTransaction` model + `Institution.issuance_credits` balance
+- [x] `MockMobileMoneyProvider` (app/services/payments.py) — demonstration mode, no real
+      funds, synchronous success/failure (phone `000000000` simulates a decline, for
+      exercising the failure path without a real rejected transaction)
+- [x] `POST /institutions/payments/purchase-credits` (institution administrator only) and
+      `GET /institutions/payments` (history/receipts — any staff)
+- [x] Issuance is gated on `issuance_credits >= 1` (402 if none left) and decrements by 1
+      per successful issue; institutions get `free_credits_on_institution_approval` (20)
+      automatically when the platform admin approves them, so a fresh institution can
+      start issuing immediately without needing a payment first
+- [x] Basic QR verification stays free — no payment/credit check anywhere in `/verify/*`
+- Out of scope for now (documented gap, not attempted): verifier-organization accounts for
+  bulk/certified verification reports (proposal §4.4) — a separate feature from issuance
+  credits; core payment plumbing here is written so it could reuse the same
+  `PaymentTransaction`/provider abstraction later.
+
+Caught during testing: the migration to add `issuance_credits` used plain `nullable=False`
+with no default, which SQLite rejects when backfilling a NOT NULL column onto a table that
+already has rows — fixed by adding `server_default='0'`. Also used this migration to
+permanently fix the recurring `replaces_document_id` foreign-key gap from Phases 6-7 (an
+idempotent check-before-create, so it's a no-op on databases that already have it).
 
 ## Phase 9 — Integration surface
 - [ ] API keys, signed webhooks, OpenAPI docs

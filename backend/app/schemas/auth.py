@@ -18,6 +18,7 @@ class InstitutionOut(BaseModel):
     official_email: str
     logo_url: str | None
     status: InstitutionStatus
+    issuance_credits: int
 
     model_config = {"from_attributes": True}
 

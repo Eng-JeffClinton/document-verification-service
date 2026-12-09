@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     blockchain_contract_address: str | None = None
     blockchain_enabled: bool = True
 
+    # Mobile Money (demonstration mode — see app/services/payments.py).
+    price_per_credit_xaf: int = 500
+    free_credits_on_institution_approval: int = 20
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
 
