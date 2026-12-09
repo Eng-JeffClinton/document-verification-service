@@ -47,6 +47,7 @@ export default function TemplateDesigner() {
   const nextIdRef = useRef(1);
 
   const [template, setTemplate] = useState(null);
+  const [loadError, setLoadError] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [, forceRender] = useState(0);
   const [saveStatus, setSaveStatus] = useState('');
@@ -86,13 +87,19 @@ export default function TemplateDesigner() {
     // instance, effect re-runs on the new templateId) while the previous
     // fetch is still in flight.
     let cancelled = false;
-    api.get(`/templates/${templateId}`).then((t) => {
-      if (cancelled) return;
-      setTemplate(t);
-      const elements = t.layout?.elements || [];
-      elements.forEach((el) => loadElementOntoCanvas(el));
-      canvas.renderAll();
-    });
+    api
+      .get(`/templates/${templateId}`)
+      .then((t) => {
+        if (cancelled) return;
+        setTemplate(t);
+        const elements = t.layout?.elements || [];
+        elements.forEach((el) => loadElementOntoCanvas(el));
+        canvas.renderAll();
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setLoadError(err.detail || 'Could not load this template.');
+      });
 
     return () => {
       cancelled = true;
@@ -219,6 +226,17 @@ export default function TemplateDesigner() {
     await api.patch(`/templates/${templateId}`, { layout: { page_size: 'A4', elements } });
     setSaveStatus('Saved!');
     setTimeout(() => setSaveStatus(''), 2000);
+  }
+
+  if (loadError) {
+    return (
+      <div className="page" style={{ maxWidth: 640 }}>
+        <div className="alert alert-error">{loadError}</div>
+        <button className="btn btn-secondary btn-sm" onClick={() => navigate('/app/templates')}>
+          Back to templates
+        </button>
+      </div>
+    );
   }
 
   return (

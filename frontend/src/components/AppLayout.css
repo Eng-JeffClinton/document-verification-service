@@ -3,6 +3,34 @@
   display: flex;
 }
 
+.mobile-topbar {
+  display: none;
+}
+
+.mobile-menu-button,
+.mobile-close-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.mobile-menu-button:hover,
+.mobile-close-button:hover {
+  background: var(--color-surface-sunken);
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
 .sidebar {
   width: 236px;
   flex-shrink: 0;
@@ -18,6 +46,9 @@
 .sidebar-brand {
   padding: 1.1rem 1.25rem;
   border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .sidebar-nav {
@@ -123,4 +154,56 @@
 .app-content {
   flex: 1;
   min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .mobile-topbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 52px;
+    padding: 0 1rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .mobile-menu-button {
+    display: flex;
+  }
+
+  .mobile-close-button {
+    display: flex;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 24, 27, 0.4);
+    z-index: 40;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 84vw;
+    max-width: 300px;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    z-index: 50;
+    box-shadow: var(--shadow-md);
+  }
+
+  .sidebar-open {
+    transform: translateX(0);
+  }
 }

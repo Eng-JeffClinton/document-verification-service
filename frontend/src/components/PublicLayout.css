@@ -48,3 +48,15 @@
   color: var(--color-text);
   text-decoration: none;
 }
+
+@media (max-width: 480px) {
+  .public-header-inner {
+    padding: 0 1rem;
+  }
+
+  /* The brand mark already links to /verify, so this convenience link is
+     redundant once space is tight. */
+  .public-nav {
+    display: none;
+  }
+}

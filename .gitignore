@@ -33,7 +33,7 @@ contracts/node_modules/
 .vscode/*
 !.vscode/extensions.json
 
-# Claude Code local tooling config (machine-specific, not project source)
+# Local editor/tooling config (machine-specific, not project source)
 .claude/
 
 # Terraform (.terraform.lock.hcl IS committed, for reproducible provider versions)

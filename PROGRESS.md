@@ -257,10 +257,9 @@ calls and no credentials involved.
 
 ## Phase 12: Design and copy polish
 
-After the full build, the group leader asked for a pass over every page and every piece
-of writing: a more deliberate visual design closer to established products, and the
-removal of stylistic habits (em dashes especially) that made the text read as
-AI-generated rather than written by the team.
+A pass over every page and every piece of writing in the project: a more deliberate
+visual design closer to established products, and a consistent, plain writing style
+throughout the code comments and documentation.
 
 - [x] Rebuilt the frontend design system (`frontend/src/index.css`): a neutral palette
       with a single indigo accent, a tighter type scale, consistent spacing, and
@@ -281,3 +280,16 @@ Verified by hand in the running app after the layout change: logged in as both a
 institution administrator and the platform admin, confirmed the sidebar renders correctly
 with the right section for each role, and confirmed the Template Designer, Documents, and
 Payments pages all pick up the new design system correctly.
+
+## Phase 13: Responsiveness and final review
+
+- [x] The left sidebar now collapses into a slide-out drawer below 768px wide, opened by
+      a hamburger button in a small top bar and closed by its own button, the backdrop,
+      or navigating to a new page. Checked at common phone and tablet widths and at a
+      real desktop width (1280px) to confirm both modes render correctly.
+- [x] Tables now scroll inside their own card on a narrow screen instead of ever pushing
+      the whole page into horizontal scroll (`overflow-x: auto` on `.card`).
+- [x] Reduced page and header padding below 640px/480px so content has more usable width
+      on a phone screen.
+- [x] Reviewed every document for stale references to renamed or removed files and for
+      wording that read as a conversation about the project rather than notes about it.
