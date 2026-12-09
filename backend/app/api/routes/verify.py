@@ -17,6 +17,7 @@ from app.models.institution import Institution
 from app.models.template import DocumentTemplate
 from app.schemas.verification import HashCheckRequest, ReportSuspiciousRequest, VerificationResponse
 from app.services.audit import record_event
+from app.services.blockchain import get_chain_proof
 from app.services.signing import check_signature_intact
 from app.services.storage import get_document_storage
 
@@ -49,6 +50,8 @@ def _build_response(document: Document, db: Session) -> VerificationResponse:
         except FileNotFoundError:
             signature_intact = None
 
+    blockchain_proof = dict(get_chain_proof(document.sha256_hash)) if document.sha256_hash else None
+
     return VerificationResponse(
         result=_RESULT_BY_STATUS[document.status],
         document_id=document.id,
@@ -62,7 +65,7 @@ def _build_response(document: Document, db: Session) -> VerificationResponse:
         revoke_reason=document.revoke_reason,
         superseded_by_id=document.superseded_by_id,
         signature_intact=signature_intact,
-        blockchain_proof=None,  # wired up in Phase 7
+        blockchain_proof=blockchain_proof,
     )
 
 

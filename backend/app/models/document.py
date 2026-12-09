@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import JSON, DateTime, Enum, ForeignKey, String, func
+from sqlalchemy import JSON, DateTime, Enum, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -29,6 +29,13 @@ class Document(Base):
     short_code: Mapped[str | None] = mapped_column(String(16), unique=True, nullable=True)
     sha256_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     pdf_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+    # Best-effort blockchain anchoring (see app/services/blockchain.py) — null
+    # if anchoring failed or was unreachable; the database remains the source
+    # of truth either way.
+    blockchain_tx_hash: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    blockchain_block_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    blockchain_revoke_tx_hash: Mapped[str | None] = mapped_column(String(80), nullable=True)
 
     prepared_by: Mapped[str] = mapped_column(String(36), ForeignKey("staff_users.id"), nullable=False)
     approved_by: Mapped[str | None] = mapped_column(String(36), ForeignKey("staff_users.id"), nullable=True)

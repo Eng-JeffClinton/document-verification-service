@@ -23,6 +23,7 @@ from app.schemas.document import (
     DocumentRevokeRequest,
 )
 from app.services.audit import record_event
+from app.services.blockchain import anchor_document_hash, revoke_document_hash
 from app.services.issuance import issue_document
 from app.services.storage import get_document_storage
 
@@ -242,6 +243,13 @@ def issue_document_endpoint(
     document.status = DocumentStatus.ISSUED
     document.issued_at = datetime.now(timezone.utc)
 
+    # Best-effort: anchoring failure never blocks issuance — the database
+    # stays the source of truth (see app/services/blockchain.py docstring).
+    anchor_result = anchor_document_hash(document.sha256_hash)
+    if anchor_result["success"]:
+        document.blockchain_tx_hash = anchor_result["tx_hash"]
+        document.blockchain_block_number = anchor_result["block_number"]
+
     db.add(institution)  # may have just been assigned a signing identity
     db.add(document)
     record_event(
@@ -250,7 +258,13 @@ def issue_document_endpoint(
         institution_id=current_staff.institution_id,
         document_id=document.id,
         actor_staff_id=current_staff.id,
-        details={"short_code": document.short_code, "sha256_hash": document.sha256_hash},
+        details={
+            "short_code": document.short_code,
+            "sha256_hash": document.sha256_hash,
+            "blockchain_anchored": anchor_result["success"],
+            "blockchain_tx_hash": anchor_result["tx_hash"],
+            "blockchain_error": anchor_result["error"],
+        },
     )
 
     # If this document is replacing an earlier one, link forward to the
@@ -310,6 +324,11 @@ def revoke_document(
     document.status = DocumentStatus.REVOKED
     document.revoked_at = datetime.now(timezone.utc)
     document.revoke_reason = payload.reason
+
+    revoke_result = revoke_document_hash(document.sha256_hash) if document.sha256_hash else None
+    if revoke_result and revoke_result["success"]:
+        document.blockchain_revoke_tx_hash = revoke_result["tx_hash"]
+
     db.add(document)
     record_event(
         db,
@@ -317,7 +336,11 @@ def revoke_document(
         institution_id=current_staff.institution_id,
         document_id=document.id,
         actor_staff_id=current_staff.id,
-        details={"reason": payload.reason},
+        details={
+            "reason": payload.reason,
+            "blockchain_anchored": bool(revoke_result and revoke_result["success"]),
+            "blockchain_tx_hash": revoke_result["tx_hash"] if revoke_result else None,
+        },
     )
     db.commit()
     db.refresh(document)

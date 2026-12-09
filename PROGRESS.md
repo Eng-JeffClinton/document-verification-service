@@ -78,8 +78,38 @@ file to simulate an attacker (chain correctly reported broken at that entry), re
 (intact again).
 
 ## Phase 7 — Blockchain anchoring
-- [ ] Solidity `DocumentRegistry` contract + Hardhat local node
-- [ ] web3.py anchoring worker
+- [x] `contracts/contracts/DocumentRegistry.sol` — stores hash → {issuer, anchoredAt,
+      revokedAt, status}; only the hash ever goes on-chain, never the document or any
+      personal data
+- [x] Hardhat 2.x local node (`npx hardhat node` in `contracts/`); deploy with
+      `python scripts/deploy_contract.py` from `backend/` (auto-writes the deployed
+      address into `backend/.env`)
+- [x] `app/services/blockchain.py` (web3.py) — `anchor_document_hash`, `revoke_document_hash`,
+      `get_chain_proof`, all best-effort: never raise, always return a result dict, so a
+      blockchain outage can't block issuance/revocation
+- [x] Wired into `/documents/{id}/issue` and `/documents/{id}/revoke`; `blockchain_proof`
+      now populated in the public `/verify/*` response (live on-chain read each time)
+- [x] Verified resilience by hand: stopped the Hardhat node entirely, issued a document
+      anyway (succeeded, `blockchain_tx_hash: null`), verified it publicly anyway
+      (`signature_intact: true`, `blockchain_proof.available: false`) — matches the
+      proposal's "verification should continue from the database if the blockchain
+      network is unavailable"
+
+Setup notes:
+- Installed plain Hardhat 2.x rather than the `hardhat-toolbox` default (which pulled in
+  Hardhat 3 initially) — kept the JS side minimal since contract deployment and all
+  interaction happens from Python via web3.py, avoiding two separate web3 library
+  versions to keep in sync.
+- The local Hardhat node's chain is in-memory — restarting it wipes all anchored records,
+  so documents anchored before a restart will show `anchored: false` until redeployed and
+  reissued. Not an issue in production against a persistent chain; just a local-dev quirk,
+  worth remembering if blockchain_proof looks unexpectedly empty after restarting the node.
+- Hit the same SQLite batch-mode migration issue as Phase 6 (see its notes) when adding
+  the new blockchain columns, compounded by an earlier `alembic stamp` shortcut that had
+  skipped actually creating the `replaces_document_id` foreign key on this dev database.
+  Fixed by keeping the new migration to plain column adds (no constraint changes needed)
+  and verified the *full* migration chain end-to-end against a brand-new empty database
+  — confirms anyone cloning the repo fresh gets a fully correct schema, FK included.
 
 ## Phase 8 — Payments (mock CamPay)
 - [ ] Issuance credits, premium verification flag, receipts/history

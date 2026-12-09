@@ -31,6 +31,9 @@ class DocumentOut(BaseModel):
     short_code: str | None
     sha256_hash: str | None
     pdf_path: str | None
+    blockchain_tx_hash: str | None
+    blockchain_block_number: int | None
+    blockchain_revoke_tx_hash: str | None
     prepared_by: str
     approved_by: str | None
     review_note: str | None
