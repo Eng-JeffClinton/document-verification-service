@@ -17,6 +17,11 @@ export default function PublicLayout() {
             <NavLink to="/verify" className="public-nav-link">
               Verify a document
             </NavLink>
+            {!staff && (
+              <NavLink to="/register-institution" className="public-nav-link">
+                Register your institution
+              </NavLink>
+            )}
           </nav>
           <NavLink to={staff ? (staff.role === 'platform_admin' ? '/admin/institutions' : '/app') : '/login'} className="btn btn-primary btn-sm">
             {staff ? 'Open dashboard' : 'Staff login'}
